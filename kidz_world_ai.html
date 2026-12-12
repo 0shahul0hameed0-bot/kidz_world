@@ -1,0 +1,2998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIDZ WORLD AI — Learn • Play • Explore • Grow</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka, Nunito, Noto Sans Malayalam, Noto Sans Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&family=Noto+Sans+Malayalam:wght@500;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Noto Sans Malayalam', 'Noto Sans Arabic', 'sans-serif'],
+            sans: ['Nunito', 'Noto Sans Malayalam', 'Noto Sans Arabic', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --clay-bg: #f0f4ff;
+      --clay-card: #ffffff;
+      --clay-shadow: 10px 10px 24px rgba(166, 180, 212, 0.45), -8px -8px 20px rgba(255, 255, 255, 0.9), inset 3px 3px 6px rgba(255, 255, 255, 0.8), inset -3px -3px 8px rgba(180, 194, 224, 0.25);
+      --clay-btn-shadow: 0 8px 0 rgba(0, 0, 0, 0.15), inset 0 3px 6px rgba(255, 255, 255, 0.55);
+    }
+    .dark {
+      --clay-bg: #12172a;
+      --clay-card: #1d2540;
+      --clay-shadow: 10px 10px 24px rgba(6, 9, 19, 0.65), -6px -6px 16px rgba(42, 53, 89, 0.4), inset 2px 2px 5px rgba(255, 255, 255, 0.08), inset -3px -3px 8px rgba(7, 10, 22, 0.5);
+      --clay-btn-shadow: 0 8px 0 rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+    }
+    body {
+      background-color: var(--clay-bg);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+    .clay-card {
+      background-color: var(--clay-card);
+      border-radius: 28px;
+      box-shadow: var(--clay-shadow);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+    .clay-card-hover:hover {
+      transform: translateY(-4px) scale(1.01);
+    }
+    .clay-pill {
+      border-radius: 22px;
+      box-shadow: var(--clay-btn-shadow);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .clay-pill:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+    }
+    .clay-inset {
+      border-radius: 20px;
+      box-shadow: inset 4px 4px 10px rgba(163, 177, 198, 0.35), inset -4px -4px 10px rgba(255, 255, 255, 0.75);
+    }
+    .dark .clay-inset {
+      box-shadow: inset 4px 4px 10px rgba(6, 9, 19, 0.65), inset -3px -3px 8px rgba(45, 57, 94, 0.35);
+    }
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: floatBob 3.2s ease-in-out infinite;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.6); }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printable-certificate, #printable-certificate * { visibility: visible; }
+      #printable-certificate { position: fixed; left: 0; top: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-indigo-400 selection:text-white">
+
+  <!-- Toast / Non-Blocking Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Onboarding / Profile Switcher Modal -->
+  <div id="onboarding-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="clay-card max-w-xl w-full p-6 sm:p-8 my-auto relative border-4 border-indigo-200 dark:border-indigo-900">
+      <button onclick="closeOnboarding()" id="close-onboarding-btn" class="hidden absolute top-5 right-5 w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-300 flex items-center justify-center font-bold hover:scale-105">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 text-white text-3xl shadow-lg mb-3 animate-float">
+          🚀
+        </div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold bg-gradient-to-r from-indigo-600 to-pink-500 bg-clip-text text-transparent">
+          Welcome to KIDZ WORLD AI!
+        </h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Create your Explorer Profile to personalize lessons, games & AI Tutor!</p>
+      </div>
+
+      <form id="profile-form" onsubmit="saveStudentProfile(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Student Name</label>
+            <input type="text" id="input-name" required placeholder="e.g., Aarav / Fathima" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 outline-none font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Age (5 - 16)</label>
+            <input type="number" id="input-age" min="5" max="16" value="9" required class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 outline-none font-bold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Class (1 to 10)</label>
+            <select id="input-class" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 outline-none font-bold">
+              <option value="1">Class 1</option>
+              <option value="2">Class 2</option>
+              <option value="3">Class 3</option>
+              <option value="4" selected>Class 4</option>
+              <option value="5">Class 5</option>
+              <option value="6">Class 6</option>
+              <option value="7">Class 7</option>
+              <option value="8">Class 8</option>
+              <option value="9">Class 9</option>
+              <option value="10">Class 10</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Syllabus Board</label>
+            <select id="input-board" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 outline-none font-bold">
+              <option value="Kerala State">Kerala State</option>
+              <option value="CBSE">CBSE</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Language</label>
+            <select id="input-lang" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 outline-none font-bold">
+              <option value="en">English</option>
+              <option value="ml">മലയാളം (Malayalam)</option>
+              <option value="ar">العربية (Arabic)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Choose Your Avatar</label>
+          <div id="avatar-picker" class="grid grid-cols-6 gap-2">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Favorite Interests</label>
+          <div id="interest-picker" class="flex flex-wrap gap-2">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-display font-bold text-lg clay-pill mt-2">
+          Start My Adventure! ✨
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 p-4 z-30">
+      <div class="clay-card h-full flex flex-col p-4 overflow-hidden">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 px-2 py-2 mb-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-pink-500 to-indigo-600 flex items-center justify-center text-2xl text-white shadow-md shrink-0">
+            🪐
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-xl leading-tight bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 dark:from-indigo-400 dark:to-pink-400 bg-clip-text text-transparent">
+              KIDZ WORLD AI
+            </h1>
+            <p class="text-[11px] font-bold text-slate-400 tracking-wide">Learn • Play • Explore • Grow</p>
+          </div>
+        </div>
+
+        <!-- Mini Profile Card -->
+        <button onclick="openOnboarding(true)" class="clay-inset p-3 mb-3 flex items-center gap-3 text-left hover:scale-[1.01] transition">
+          <div id="sidebar-avatar" class="w-11 h-11 rounded-2xl bg-indigo-100 dark:bg-indigo-900/60 flex items-center justify-center text-2xl shrink-0">🦁</div>
+          <div class="min-w-0 flex-1">
+            <div id="sidebar-name" class="font-display font-bold text-sm truncate">Explorer</div>
+            <div id="sidebar-meta" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Class 4 • Kerala State</div>
+          </div>
+          <i class="fa-solid fa-pen-to-square text-slate-400 text-xs"></i>
+        </button>
+
+        <!-- Nav Links -->
+        <nav id="desktop-nav" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+          <!-- Rendered by JS -->
+        </nav>
+
+        <!-- Bottom XP Bar -->
+        <div class="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between text-xs font-bold">
+          <span class="flex items-center gap-1.5 text-amber-500"><i class="fa-solid fa-star"></i> <span id="sidebar-xp">0</span> XP</span>
+          <span class="flex items-center gap-1.5 text-rose-500"><i class="fa-solid fa-fire"></i> <span id="sidebar-streak">1</span> Day</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile / Tablet Header -->
+    <header class="lg:hidden sticky top-0 z-30 px-4 py-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/60 dark:border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleMobileDrawer()" class="w-11 h-11 rounded-2xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div>
+          <span class="font-display font-bold text-lg bg-gradient-to-r from-indigo-600 to-pink-500 bg-clip-text text-transparent">KIDZ WORLD AI</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-xs font-extrabold">
+          ⭐ <span id="mobile-xp">0</span>
+        </span>
+        <button onclick="toggleTheme()" class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-amber-500" aria-label="Toggle Theme">
+          <i class="fa-solid fa-sun dark:hidden"></i>
+          <i class="fa-solid fa-moon hidden dark:inline text-indigo-300"></i>
+        </button>
+        <button onclick="openOnboarding(true)" id="mobile-avatar" class="w-10 h-10 rounded-2xl bg-indigo-500 text-white flex items-center justify-center text-xl shadow">
+          🦁
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Slide-Out Drawer -->
+    <div id="mobile-drawer" class="fixed inset-0 z-40 hidden lg:hidden">
+      <div onclick="toggleMobileDrawer()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
+      <div class="relative w-72 max-w-[82vw] h-full bg-white dark:bg-slate-900 p-4 flex flex-col shadow-2xl overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <span class="font-display font-bold text-xl text-indigo-600 dark:text-indigo-400">🪐 KIDZ WORLD AI</span>
+          <button onclick="toggleMobileDrawer()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <nav id="mobile-nav" class="space-y-1.5 flex-1">
+          <!-- Rendered by JS -->
+        </nav>
+      </div>
+    </div>
+
+    <!-- Main Content Viewport -->
+    <main class="flex-1 lg:pl-72 pb-24 lg:pb-8">
+      <!-- Top Utility Bar (Desktop) -->
+      <div class="hidden lg:flex items-center justify-between px-8 pt-6 pb-2">
+        <div class="flex items-center gap-3">
+          <span id="page-breadcrumb" class="px-4 py-1.5 rounded-full bg-white/80 dark:bg-slate-800/80 text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-300 shadow-xs">
+            Home Dashboard
+          </span>
+          <span id="screen-timer-pill" class="px-3 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+            ⏱️ Today: <span id="session-minutes">1</span>m / <span id="limit-minutes">60</span>m
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <!-- Quick Language Switcher -->
+          <div class="flex items-center bg-white dark:bg-slate-800 rounded-2xl p-1 shadow-xs">
+            <button onclick="setAppLanguage('en')" data-lang-btn="en" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">EN</button>
+            <button onclick="setAppLanguage('ml')" data-lang-btn="ml" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">മലയാളം</button>
+            <button onclick="setAppLanguage('ar')" data-lang-btn="ar" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">العربية</button>
+          </div>
+          <!-- Theme Toggle -->
+          <button onclick="toggleTheme()" class="w-11 h-11 rounded-2xl bg-white dark:bg-slate-800 shadow-xs flex items-center justify-center text-lg hover:scale-105 transition" title="Toggle Light / Dark Theme">
+            <i class="fa-solid fa-sun text-amber-500 dark:hidden"></i>
+            <i class="fa-solid fa-moon text-indigo-300 hidden dark:inline"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Route Container -->
+      <div id="app-view" class="px-4 sm:px-6 lg:px-8 pt-4 max-w-7xl mx-auto">
+        <!-- View content injected dynamically -->
+      </div>
+    </main>
+
+    <!-- Mobile Quick Bottom Bar -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/70 dark:border-slate-800 px-2 py-1.5 flex justify-around items-center">
+      <button onclick="navigate('home')" class="flex flex-col items-center py-1 px-2 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+        <span class="text-lg">🏠</span><span>Home</span>
+      </button>
+      <button onclick="navigate('school')" class="flex flex-col items-center py-1 px-2 text-xs font-bold text-slate-600 dark:text-slate-300">
+        <span class="text-lg">📚</span><span>School</span>
+      </button>
+      <button onclick="navigate('tutor')" class="flex flex-col items-center py-1 px-2 text-xs font-bold text-slate-600 dark:text-slate-300">
+        <span class="text-lg">🤖</span><span>AI Tutor</span>
+      </button>
+      <button onclick="navigate('games')" class="flex flex-col items-center py-1 px-2 text-xs font-bold text-slate-600 dark:text-slate-300">
+        <span class="text-lg">🎮</span><span>Games</span>
+      </button>
+      <button onclick="navigate('quizzes')" class="flex flex-col items-center py-1 px-2 text-xs font-bold text-slate-600 dark:text-slate-300">
+        <span class="text-lg">🏆</span><span>Quizzes</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE MANAGEMENT & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'kidz_world_ai_state_v1';
+
+    const AVATARS = ['🦁', '🐼', '🦊', '🦄', 'astronaut' === 'astronaut' ? '🧑‍🚀' : '🐸', '🐯', '🦉', '🐬', '🦋', '🦖', '🤖', '🐧'];
+    const INTERESTS = ['Science & Space', 'Math Puzzles', 'Drawing & Art', 'Stories & Reading', 'Sports & Yoga', 'Languages', 'Coding & Logic', 'Nature & Animals'];
+
+    const DEFAULT_STATE = {
+      onboarded: false,
+      theme: 'light',
+      lang: 'en', // 'en' | 'ml' | 'ar'
+      activeRoute: 'home',
+      profile: {
+        name: 'Aarav',
+        age: 9,
+        studentClass: 4,
+        board: 'Kerala State',
+        avatar: '🦁',
+        interests: ['Science & Space', 'Math Puzzles']
+      },
+      progress: {
+        xp: 120,
+        streak: 3,
+        lessonsCompleted: ['sci-4-1'],
+        quizzesTaken: 2,
+        quizHighScore: 90,
+        gamesPlayed: 3,
+        storiesRead: ['story-1'],
+        waterGlasses: 4,
+        dailyMinutes: 12,
+        savedArtworks: [],
+        badges: ['First Step 🌟', 'Curious Mind 🧠']
+      },
+      parentSettings: {
+        pin: '1234',
+        unlocked: false,
+        dailyLimitMinutes: 60,
+        aiTutorEnabled: true,
+        allowedModules: {
+          school: true, tutor: true, sports: true, health: true,
+          languages: true, quizzes: true, games: true, stories: true, studio: true
+        }
+      },
+      customContent: {
+        lessons: [],
+        quizzes: []
+      }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+          progress: { ...DEFAULT_STATE.progress, ...(parsed.progress || {}) },
+          parentSettings: {
+            ...DEFAULT_STATE.parentSettings,
+            ...(parsed.parentSettings || {}),
+            unlocked: false, // Always require PIN on fresh load
+            allowedModules: { ...DEFAULT_STATE.parentSettings.allowedModules, ...(parsed.parentSettings?.allowedModules || {}) }
+          },
+          customContent: { ...DEFAULT_STATE.customContent, ...(parsed.customContent || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Handle quota issues gracefully
+      }
+      updateGlobalHUD();
+    }
+
+    function addXP(points, reason = '') {
+      state.progress.xp += points;
+      if (state.progress.xp >= 300 && !state.progress.badges.includes('Super Scholar 🎓')) {
+        state.progress.badges.push('Super Scholar 🎓');
+        showToast('New Badge Unlocked: Super Scholar 🎓!', 'amber');
+      }
+      if (state.progress.xp >= 600 && !state.progress.badges.includes('Galaxy Explorer 🚀')) {
+        state.progress.badges.push('Galaxy Explorer 🚀');
+        showToast('New Badge Unlocked: Galaxy Explorer 🚀!', 'purple');
+      }
+      saveState();
+      if (reason) showToast(`+${points} XP — ${reason}`, 'emerald');
+    }
+
+    // =========================================================================
+    // 2. MULTILINGUAL UI DICTIONARY (ENGLISH, MALAYALAM, ARABIC)
+    // =========================================================================
+    const I18N = {
+      en: {
+        welcome: 'Welcome back',
+        tagline: 'Ready for a fun learning adventure today?',
+        nav: {
+          home: 'Home', school: 'School Learning', tutor: 'AI Smart Tutor',
+          sports: 'Sports World', health: 'Health & Food', languages: 'ABC & Languages',
+          quizzes: 'Quiz Center', games: 'Games World', stories: 'Story Library',
+          studio: 'Creative Studio', progress: 'My Progress', parent: 'Parent Dashboard', settings: 'Settings'
+        }
+      },
+      ml: {
+        welcome: 'സ്വാഗതം',
+        tagline: 'ഇന്ന് നമുക്ക് കളിച്ചും രസിച്ചും പുതിയ കാര്യങ്ങൾ പഠിക്കാം!',
+        nav: {
+          home: 'ഹോം', school: 'സ്കൂൾ പഠനം', tutor: 'AI ട്യൂട്ടർ',
+          sports: 'കായിക ലോകം', health: 'ആരോഗ്യവും ഭക്ഷണവും', languages: 'ഭാഷാ പഠനം',
+          quizzes: 'ക്വിസ് സെന്റർ', games: 'കളിക്കളം', stories: 'കഥാലോകം',
+          studio: 'ചിത്രരചന സ്റ്റുഡിയോ', progress: 'എന്റെ പുരോഗതി', parent: 'രക്ഷിതാക്കൾക്ക്', settings: 'സെറ്റിംഗ്സ്'
+        }
+      },
+      ar: {
+        welcome: 'أهلاً بك يا بطل',
+        tagline: 'هل أنت مستعد لمغامرة تعليمية ممتعة اليوم؟',
+        nav: {
+          home: 'الرئيسية', school: 'الدروس المدرسية', tutor: 'المعلم الذكي AI',
+          sports: 'عالم الرياضة', health: 'الصحة والغذاء', languages: 'تعلم اللغات',
+          quizzes: 'مركز الاختبارات', games: 'عالم الألعاب', stories: 'مكتبة القصص',
+          studio: 'مرسم الإبداع', progress: 'تقدمي', parent: 'لوحة الوالدين', settings: 'الإعدادات'
+        }
+      }
+    };
+
+    function t(key) {
+      return I18N[state.lang]?.[key] || I18N.en[key] || key;
+    }
+
+    // =========================================================================
+    // 3. RICH EDUCATIONAL DATASETS (SCHOOL, SPORTS, HEALTH, LANGUAGES, QUIZZES, STORIES)
+    // =========================================================================
+    const SCHOOL_SUBJECTS = [
+      { id: 'math', name: 'Mathematics', ml: 'ഗണിതം', ar: 'الرياضيات', icon: '📐', color: 'from-blue-500 to-indigo-600' },
+      { id: 'science', name: 'Basic Science', ml: 'അടിസ്ഥാന ശാസ്ത്രം', ar: 'العلوم', icon: '🔬', color: 'from-emerald-500 to-teal-600' },
+      { id: 'english', name: 'English', ml: 'ഇംഗ്ലീഷ്', ar: 'الإنجليزية', icon: '📖', color: 'from-purple-500 to-pink-600' },
+      { id: 'malayalam', name: 'Malayalam', ml: 'മലയാളം', ar: 'المالايالامية', icon: '🌴', color: 'from-amber-500 to-orange-600' },
+      { id: 'arabic', name: 'Arabic', ml: 'അറബിക്', ar: 'اللغة العربية', icon: '🕌', color: 'from-cyan-500 to-sky-600' },
+      { id: 'social', name: 'Social Science & EVS', ml: 'സാമൂഹ്യശാസ്ത്രം', ar: 'الدراسات الاجتماعية', icon: '🌍', color: 'from-rose-500 to-red-600' },
+      { id: 'cs', name: 'Computer Science', ml: 'കമ്പ്യൂട്ടർ സയൻസ്', ar: 'علوم الحاسوب', icon: '💻', color: 'from-violet-500 to-purple-700' }
+    ];
+
+    const LESSONS_DB = [
+      {
+        id: 'sci-4-1',
+        subject: 'science',
+        minClass: 1, maxClass: 5,
+        chapter: 'Chapter 1: The Living World of Plants',
+        title: 'How Plants Make Their Own Food (Photosynthesis)',
+        pages: [
+          {
+            heading: '1. Green Leaves: Nature’s Kitchen',
+            body: 'Have you ever wondered how a tiny seed grows into a giant mango tree? Plants do not walk to a kitchen—they make their own food inside their green leaves! This magical process is called Photosynthesis.',
+            definition: 'Photosynthesis: The process by which green plants use sunlight, water, and carbon dioxide to prepare food (glucose) and release oxygen.',
+            example: 'Think of a leaf like a solar-powered kitchen: Sunlight is the stove, Water from roots and Carbon Dioxide from air are the ingredients!',
+            diagram: '☀️ Sunlight + 💧 Water + 🌬️ Carbon Dioxide ➔ 🍃 Leaf (Chlorophyll) ➔ 🍎 Plant Food + 🫧 Fresh Oxygen'
+          },
+          {
+            heading: '2. Why Are Leaves Green?',
+            body: 'Leaves contain a special green pigment called Chlorophyll. Chlorophyll traps energy from sunlight. Roots absorb water and minerals from the soil and send them up through the stem.',
+            definition: 'Stomata: Tiny pores on the underside of leaves that help plants breathe air in and out.',
+            example: 'When you water a potted hibiscus plant in the morning sun, its roots carry water up to the leaves so photosynthesis can begin.',
+            diagram: '🌱 Roots (Absorb Water) ➔ 🌿 Stem (Carries Water Up) ➔ 🍃 Leaves (Trap Sunlight & Breathe)'
+          }
+        ],
+        summary: 'Plants use sunlight, water, and carbon dioxide in their green leaves (with chlorophyll) to make food and release oxygen for all living beings.',
+        quiz: {
+          question: 'Which green substance in leaves traps sunlight for photosynthesis?',
+          options: ['Chlorophyll', 'Calcium', 'Starch', 'Oxygen'],
+          answer: 0,
+          explanation: 'Chlorophyll gives leaves their green color and captures energy from sunlight!'
+        }
+      },
+      {
+        id: 'math-4-1',
+        subject: 'math',
+        minClass: 1, maxClass: 6,
+        chapter: 'Chapter 2: Fun with Fractions & Numbers',
+        title: 'Understanding Equal Parts & Fractions',
+        pages: [
+          {
+            heading: '1. What is a Fraction?',
+            body: 'A fraction represents an equal part of a whole object or a collection. When you share a delicious pizza or a dosa equally with your friend, each piece is a fraction of the whole!',
+            definition: 'Numerator & Denominator: The top number (Numerator) tells how many parts we have. The bottom number (Denominator) tells the total equal parts.',
+            example: 'If a chocolate bar has 4 equal squares and you eat 1 square, you ate 1/4 (one-fourth) of the bar.',
+            diagram: '🍕 Whole Pizza = 4/4   |   🍕 Half Pizza = 2/4 (or 1/2)   |   🍕 One Slice = 1/4'
+          },
+          {
+            heading: '2. Comparing Simple Fractions',
+            body: 'When two fractions have the same bottom number (denominator), the one with the bigger top number is larger. For example, 3/4 is greater than 1/4.',
+            definition: 'Equivalent Fractions: Different fractions that show the exact same amount, like 1/2 and 2/4.',
+            example: 'Half a glass of mango juice (1/2) is the exact same amount as two quarters (2/4) of the same glass.',
+            diagram: '🟦⬜ = 1/2   is equal to   🟦🟦⬜⬜ = 2/4'
+          }
+        ],
+        summary: 'Fractions describe equal parts of a whole. The denominator shows total equal parts, and the numerator shows selected parts.',
+        quiz: {
+          question: 'If a cake is cut into 8 equal slices and you eat 3 slices, what fraction did you eat?',
+          options: ['8/3', '3/8', '3/5', '1/8'],
+          answer: 1,
+          explanation: '3 slices out of 8 total equal slices is written as 3/8.'
+        }
+      },
+      {
+        id: 'sci-8-1',
+        subject: 'science',
+        minClass: 6, maxClass: 10,
+        chapter: 'Chapter 3: Force, Pressure & Motion',
+        title: 'Newton’s Laws & Everyday Forces',
+        pages: [
+          {
+            heading: '1. Push, Pull & Inertia',
+            body: 'A force is a push or pull upon an object resulting from its interaction with another object. Forces can change the speed, direction, or shape of an object.',
+            definition: 'Inertia (Newton’s First Law): An object at rest stays at rest, and an object in motion stays in motion unless acted upon by an unbalanced external force.',
+            example: 'When a bus suddenly starts moving forward, passengers feel pushed backward because their bodies want to remain at rest!',
+            diagram: '⚽ Ball at Rest ➔ 👟 Kick (Unbalanced Force) ➔ 💨 Ball Accelerates'
+          },
+          {
+            heading: '2. Pressure in Liquids & Gases',
+            body: 'Pressure is defined as force acting per unit area (Pressure = Force / Area). A sharp knife cuts vegetables easily because the small edge concentrates force into high pressure.',
+            definition: 'Atmospheric Pressure: The weight of the air column above us pressing down on every surface on Earth.',
+            example: 'School bags have wide shoulder straps so the weight is spread over a larger area, reducing pressure on your shoulders.',
+            diagram: '📐 Pressure (P) = Force (F) ÷ Area (A)'
+          }
+        ],
+        summary: 'Forces cause changes in motion, while pressure measures how concentrated a force is over a given surface area.',
+        quiz: {
+          question: 'Why do school bags have wide straps instead of thin strings?',
+          options: ['To increase pressure', 'To decrease pressure by increasing area', 'To make the bag heavier', 'To reduce gravity'],
+          answer: 1,
+          explanation: 'Wider straps increase the contact area, which reduces the pressure on your shoulders!'
+        }
+      },
+      {
+        id: 'eng-4-1',
+        subject: 'english',
+        minClass: 1, maxClass: 10,
+        chapter: 'Chapter 1: Parts of Speech & Creative Expression',
+        title: 'Nouns, Verbs & Vivid Adjectives',
+        pages: [
+          {
+            heading: '1. Building Colorful Sentences',
+            body: 'Words work together like building blocks! Nouns name people, places, animals, or things. Verbs show action, and Adjectives add color and detail to nouns.',
+            definition: 'Adjective: A describing word that tells us more about a noun (e.g., sparkling, brave, gentle, emerald).',
+            example: 'Instead of "The bird sang," add adjectives and adverbs: "The cheerful yellow bird sang sweetly in the morning."',
+            diagram: '🏷️ Noun (Elephant) + ✨ Adjective (Gentle) + 🏃 Verb (Walked) = Rich Sentence!'
+          }
+        ],
+        summary: 'Combining strong nouns, active verbs, and descriptive adjectives makes speaking and writing engaging.',
+        quiz: {
+          question: 'Identify the adjective in: "The curious kitten chased a shiny ball."',
+          options: ['Kitten', 'Chased', 'Shiny', 'Ball'],
+          answer: 2,
+          explanation: '"Shiny" describes the noun "ball", so it is an adjective (along with "curious").'
+        }
+      },
+      {
+        id: 'ml-4-1',
+        subject: 'malayalam',
+        minClass: 1, maxClass: 10,
+        chapter: 'അധ്യായം 1: പ്രകൃതിയും മലയാളവും',
+        title: 'കേരളത്തിന്റെ പ്രകൃതി ഭംഗിയും പദസമ്പത്തും',
+        pages: [
+          {
+            heading: '1. നമ്മുടെ മലയാളം, നമ്മുടെ പ്രകൃതി',
+            body: 'പച്ചപ്പ് നിറഞ്ഞ മലകളും പുഴകളും കായലുകളും കൊണ്ട് മനോഹരമാണ് നമ്മുടെ കേരളം. മലയാള ഭാഷയിലെ മധുരമുള്ള പദങ്ങൾ ഉപയോഗിച്ച് നമുക്ക് പ്രകൃതിയെ വർണ്ണിക്കാം.',
+            definition: 'പര്യായപദങ്ങൾ (Synonyms): ഒരേ അർത്ഥം വരുന്ന വ്യത്യസ്ത പദങ്ങൾ. ഉദാഹരണം: സൂര്യൻ — ആദിത്യൻ, ഭാസ്കരൻ, രവി.',
+            example: 'മഴ (Rain) എന്ന പദത്തിന് വർഷം, മാരി എന്നിങ്ങനെയും പറയാം.',
+            diagram: '🌳 മരം = വൃക്ഷം, തരു  |  💧 ജലം = വെള്ളം, നീര്  |  🌸 പൂവ് = പുഷ്പം, കുസുമം'
+          }
+        ],
+        summary: 'പര്യായപദങ്ങൾ പഠിക്കുന്നത് മലയാള ഭാഷയിൽ മനോഹരമായി സംസാരിക്കാനും എഴുതാനും സഹായിക്കുന്നു.',
+        quiz: {
+          question: '"സൂര്യൻ" എന്ന പദത്തിന്റെ പര്യായപദം ഏതാണ്?',
+          options: ['ചന്ദ്രൻ', 'ആദിത്യൻ', 'മേഘം', 'സമുദ്രം'],
+          answer: 1,
+          explanation: 'ആദിത്യൻ, രവി, ഭാസ്കരൻ എന്നിവ സൂര്യന്റെ പര്യായപദങ്ങളാണ്.'
+        }
+      },
+      {
+        id: 'ar-4-1',
+        subject: 'arabic',
+        minClass: 1, maxClass: 10,
+        chapter: 'الوحدة الأولى: التحية والتعارف',
+        title: 'التحيات اليومية في اللغة العربية (Daily Greetings)',
+        pages: [
+          {
+            heading: '1. كيف نحيي أصدقاءنا؟ (How We Greet Friends)',
+            body: 'اللغة العربية لغة جميلة! عندما نلتقي بأصدقائنا أو معلمينا، نبدأ بالتحية الطيبة والابتسامة.',
+            definition: 'السلام عليكم (Assalamu Alaikum): Peace be upon you. الرد: وعليكم السلام (Wa Alaikum Assalam).',
+            example: 'صباح الخير (Sabah al-khair) = Good Morning | شكراً جزيلاً (Shukran Jazeelan) = Thank you very much.',
+            diagram: '🌅 صباح الخير (Good Morning) ➔ ☀️ صباح النور (Morning of Light)'
+          }
+        ],
+        summary: 'استخدام التحيات الجميلة مثل السلام عليكم وصباح الخير ينشر المحبة والاحترام.',
+        quiz: {
+          question: 'ما معنى "صباح الخير" باللغة الإنجليزية؟',
+          options: ['Good Night', 'Good Morning', 'Thank You', 'Goodbye'],
+          answer: 1,
+          explanation: 'صباح الخير (Sabah al-khair) means "Good Morning" in English!'
+        }
+      },
+      {
+        id: 'cs-4-1',
+        subject: 'cs',
+        minClass: 1, maxClass: 10,
+        chapter: 'Chapter 1: Computational Thinking & Coding',
+        title: 'Algorithms, Loops & How Computers Think',
+        pages: [
+          {
+            heading: '1. What is an Algorithm?',
+            body: 'An algorithm is simply a step-by-step set of instructions to solve a problem or complete a task—just like a recipe for making lemonade!',
+            definition: 'Loop: Repeating a set of instructions automatically until a goal is reached, saving time and code.',
+            example: 'To draw a square: Repeat 4 times [Move forward 100 steps, Turn right 90 degrees].',
+            diagram: '🏁 Start ➔ Step 1 ➔ Step 2 ➔ 🔁 Loop (Repeat) ➔ 🎉 Goal Reached!'
+          }
+        ],
+        summary: 'Algorithms are clear step-by-step instructions, and loops help computers repeat actions efficiently.',
+        quiz: {
+          question: 'What do we call a step-by-step set of instructions given to a computer?',
+          options: ['Algorithm', 'Monitor', 'Keyboard', 'Wallpaper'],
+          answer: 0,
+          explanation: 'An algorithm is a sequence of clear, step-by-step instructions.'
+        }
+      }
+    ];
+
+    const SPORTS_DB = [
+      {
+        id: 'football', name: 'Football (Soccer)', icon: '⚽', category: 'Team Outdoor', color: 'from-emerald-500 to-green-600',
+        intro: 'Football is the world’s most popular team sport played between two teams of 11 players using a spherical ball.',
+        history: 'Modern football rules were codified in England in 1863, though ancient ball games like Cuju in China existed over 2,000 years ago.',
+        rules: ['Two halves of 45 minutes (shorter for youth matches).', 'Players cannot touch the ball with hands/arms (except the goalkeeper inside the penalty box).', 'Scoring happens when the whole ball crosses the goal line.'],
+        skills: ['Dribbling with both feet', 'Accurate short & long passing', 'Ball control (trapping)', 'Team communication'],
+        equipment: 'Football, shin guards, comfortable athletic jersey, turf/cleat shoes, goalposts.',
+        benefits: 'Builds cardiovascular stamina, leg strength, balance, teamwork, and quick decision-making.',
+        players: 'Pelé, Lionel Messi, Cristiano Ronaldo, Sunil Chhetri, I. M. Vijayan',
+        safety: 'Always warm up for 10 minutes, wear shin guards, stay hydrated, and never head heavy wet balls at a young age.',
+        quiz: { q: 'How many players per team are on the field in standard football?', opts: ['9', '11', '7', '15'], a: 1 }
+      },
+      {
+        id: 'cricket', name: 'Cricket', icon: '🏏', category: 'Bat & Ball', color: 'from-blue-500 to-indigo-600',
+        intro: 'Cricket is a thrilling bat-and-ball sport played between two teams of 11 players on an oval grass field with a 22-yard central pitch.',
+        history: 'Originated in southeast England in the 16th century and grew into a beloved sport across India, Australia, UK, and beyond.',
+        rules: ['One team bats to score runs while the other bowls and fields.', '6 legal deliveries make 1 Over.', 'A ball hit over the boundary rope on the full scores 6 runs; bouncing first scores 4 runs.'],
+        skills: ['Straight drive & defensive batting stance', 'Overarm bowling accuracy', 'Catching with soft hands', 'Quick running between wickets'],
+        equipment: 'Willow cricket bat, leather/tennis ball, wickets (stumps & bails), helmet, batting pads, gloves.',
+        benefits: 'Improves hand-eye coordination, focus, strategic thinking, agility, and patience.',
+        players: 'Sachin Tendulkar, Virat Kohli, Smriti Mandhana, M. S. Dhoni, Sanju Samson',
+        safety: 'Always wear a helmet, abdominal guard, pads, and gloves when facing hard balls. Practice with soft tennis balls for beginners.',
+        quiz: { q: 'How many legal balls are bowled in one standard cricket over?', opts: ['4', '5', '6', '8'], a: 2 }
+      },
+      {
+        id: 'basketball', name: 'Basketball', icon: '🏀', category: 'Court Sport', color: 'from-orange-500 to-amber-600',
+        intro: 'Basketball is a fast-paced indoor/outdoor court game where two teams of 5 players try to score by shooting a ball through a 10-foot-high hoop.',
+        history: 'Invented in December 1891 by Dr. James Naismith in Springfield, Massachusetts, originally using peach baskets!',
+        rules: ['Players must bounce (dribble) the ball while moving.', 'A shot inside the arc is worth 2 points; beyond the arc is 3 points.', 'No pushing, holding, or tripping opponents (fouls).'],
+        skills: ['Controlled dribbling without looking down', 'Chest pass & bounce pass', 'BEEF shooting technique (Balance, Eyes, Elbow, Follow-through)'],
+        equipment: 'Basketball, court with backboard & hoop, supportive non-slip sneakers.',
+        benefits: 'Develops vertical leap, upper-body coordination, spatial awareness, and team spirit.',
+        players: 'Michael Jordan, LeBron James, Stephen Curry, Geethu Anna Jose',
+        safety: 'Tie shoelaces securely, keep fingers relaxed when catching passes, and stretch ankles before jumping.',
+        quiz: { q: 'How many players from each team play on the court in basketball?', opts: ['5', '6', '7', '11'], a: 0 }
+      },
+      {
+        id: 'swimming', name: 'Swimming', icon: '🏊', category: 'Water Sport', color: 'from-cyan-500 to-sky-600',
+        intro: 'Swimming is both an Olympic sport and a vital life skill that moves your whole body smoothly through water.',
+        history: 'Competitive swimming began in the 1830s in Britain and has been featured in every modern Olympic Games since 1896.',
+        rules: ['Four main strokes: Freestyle, Backstroke, Breaststroke, and Butterfly.', 'Swimmers stay within their designated lane lines.', 'Touch the pool wall cleanly at turns and finish.'],
+        skills: ['Floating & rhythmic bubble breathing', 'Flutter kicking from the hips', 'Streamlined body glide'],
+        equipment: 'Swimsuit, UV/anti-fog swim goggles, swim cap, kickboard for learners.',
+        benefits: 'Zero-impact full-body workout that strengthens lungs, heart, posture, and builds calm confidence.',
+        players: 'Michael Phelps, Katie Ledecky, Sajan Prakash',
+        safety: 'CRITICAL: Never swim alone! Always swim under adult or certified lifeguard supervision in safe, clear water.',
+        quiz: { q: 'Which swimming stroke is typically the fastest?', opts: ['Breaststroke', 'Backstroke', 'Freestyle (Front Crawl)', 'Sidestroke'], a: 2 }
+      },
+      {
+        id: 'chess', name: 'Chess', icon: '♟️', category: 'Mind Sport', color: 'from-violet-500 to-purple-700',
+        intro: 'Chess is a classic strategy board game for two players played on an 8×8 checkered board with 64 squares.',
+        history: 'Originated in ancient India around the 6th century CE as "Chaturanga" before spreading to Persia and Europe.',
+        rules: ['White moves first; players alternate one move per turn.', 'Each piece (Pawn, Knight, Bishop, Rook, Queen, King) moves uniquely.', 'The goal is to place the opponent’s King in Checkmate.'],
+        skills: ['Controlling the center squares', 'Developing Knights and Bishops early', 'Protecting the King (Castling)', 'Pattern recognition'],
+        equipment: '64-square chessboard, 16 light pieces and 16 dark pieces, optional chess clock.',
+        benefits: 'Boosts memory, concentration, logical foresight, problem-solving, and sportsmanship.',
+        players: 'Viswanathan Anand, D. Gukesh, R. Praggnanandhaa, Magnus Carlsen, Koneru Humpy',
+        safety: 'Maintain good sitting posture and take 5-minute eye breaks every 30 minutes of screen or board play.',
+        quiz: { q: 'Which chess piece moves in an "L" shape and can jump over other pieces?', opts: ['Bishop', 'Rook', 'Knight', 'Queen'], a: 2 }
+      },
+      {
+        id: 'yoga', name: 'Yoga & Mindfulness', icon: '🧘', category: 'Wellness', color: 'from-pink-500 to-rose-600',
+        intro: 'Yoga unites gentle physical postures (Asanas), deep breathing (Pranayama), and calm relaxation for body and mind.',
+        history: 'Developed in ancient India thousands of years ago as a holistic discipline for physical vitality and inner peace.',
+        rules: ['Never force a stretch into pain—move slowly with your breath.', 'Practice on a clean, flat mat on an empty or light stomach.', 'Focus on calm, steady nasal breathing.'],
+        skills: ['Tree Pose (Vrikshasana) for balance', 'Cat-Cow Stretch for spine flexibility', 'Balloon Belly Breathing for calm focus'],
+        equipment: 'Non-slip yoga mat, comfortable breathable clothing.',
+        benefits: 'Improves flexibility, balance, concentration during studies, emotional calm, and restful sleep.',
+        players: 'Practiced worldwide by athletes, astronauts, and students!',
+        safety: 'Move gently without jerking joints; children should avoid extreme inversions without a certified instructor.',
+        quiz: { q: 'What is the Sanskrit word for physical yoga postures?', opts: ['Asana', 'Mantra', 'Surya', 'Chakra'], a: 0 }
+      },
+      {
+        id: 'athletics', name: 'Athletics & Cycling', icon: '🏃', category: 'Track & Outdoor', color: 'from-amber-500 to-red-500',
+        intro: 'Athletics includes running, jumping, and throwing events, while cycling builds endurance and outdoor exploration.',
+        history: 'Track and field formed the heart of the ancient Greek Olympic Games in 776 BCE.',
+        rules: ['Stay in your assigned lane during sprints (100m, 200m, 400m).', 'In relays, pass the baton inside the exchange zone.', 'Cyclists must obey traffic signals and ride on safe paths.'],
+        skills: ['Pumping arms smoothly while sprinting', 'Pacing during longer runs', 'Safe braking and signaling on a bicycle'],
+        equipment: 'Cushioned running shoes, well-fitted bicycle, ISI/CPSC certified cycling helmet.',
+        benefits: 'Strengthens heart and lungs, boosts energy, builds resilience, and encourages love for outdoors.',
+        players: 'P. T. Usha, Neeraj Chopra, Usain Bolt, Hima Das',
+        safety: 'ALWAYS wear a properly buckled helmet when cycling, and run on even, obstacle-free tracks.',
+        quiz: { q: 'What is the most important safety gear to wear every time you ride a bicycle?', opts: ['Sunglasses', 'A certified helmet', 'A scarf', 'Sandals'], a: 1 }
+      }
+    ];
+
+    const FOODS_DB = [
+      { id: 'banana', name: 'Banana (Nendran / Robusta)', category: 'Fruits', icon: '🍌', calories: '89 kcal / 100g', nutrients: ['Potassium', 'Vitamin B6', 'Fiber', 'Natural Carbs'], benefits: 'Gives instant clean energy for school and sports, supports muscle recovery and happy digestion.', fact: 'Bananas float in water and naturally boost mood-supporting serotonin!', quiz: { q: 'Which mineral in bananas helps keep muscles and heart healthy?', opts: ['Potassium', 'Iron', 'Gold', 'Sodium'], a: 0 } },
+      { id: 'carrot', name: 'Crunchy Carrots', category: 'Vegetables', icon: '🥕', calories: '41 kcal / 100g', nutrients: ['Beta-Carotene (Vitamin A)', 'Vitamin K', 'Fiber'], benefits: 'Protects sharp eyesight, boosts immunity, and keeps skin glowing.', fact: 'Carrots were originally purple and yellow before orange carrots became popular!', quiz: { q: 'Carrots are especially famous for supporting healthy...', opts: ['Eyesight', 'Hair color', 'Teeth enamel only', 'Fingernails'], a: 0 } },
+      { id: 'ragi', name: 'Ragi (Finger Millet) & Oats', category: 'Grains', icon: '🌾', calories: '336 kcal / 100g', nutrients: ['Calcium', 'Iron', 'Dietary Fiber', 'Protein'], benefits: 'Super-grain packed with natural calcium for strong growing bones and long-lasting brain energy.', fact: 'Ragi has nearly 3 times more calcium than many other common grains!', quiz: { q: 'Which bone-building mineral is abundant in Ragi?', opts: ['Calcium', 'Caffeine', 'Sugar', 'Neon'], a: 0 } },
+      { id: 'dal', name: 'Lentils & Pulses (Parippu / Chickpeas)', category: 'Pulses', icon: '🫘', calories: '116 kcal / 100g cooked', nutrients: ['Plant Protein', 'Folate', 'Iron', 'Zinc'], benefits: 'Builds strong muscles, repairs body cells, and keeps you full and focused during classes.', fact: 'Pulses also enrich the soil they grow in by fixing natural nitrogen!', quiz: { q: 'Pulses and lentils are an awesome plant-based source of...', opts: ['Protein', 'Plastic', 'Cholesterol', 'Artificial colors'], a: 0 } },
+      { id: 'milk', name: 'Milk, Curd & Paneer', category: 'Dairy', icon: '🥛', calories: '60 kcal / 100ml', nutrients: ['Calcium', 'Vitamin D', 'Protein', 'Vitamin B12'], benefits: 'Strengthens teeth and bones while curd provides friendly probiotics for a healthy tummy.', fact: 'Probiotic curd contains helpful good bacteria that aid digestion!', quiz: { q: 'Friendly bacteria found in fresh curd/yogurt are called...', opts: ['Probiotics', 'Antibiotics', 'Viruses', 'Minerals'], a: 0 } },
+      { id: 'nuts', name: 'Almonds, Walnuts & Pumpkin Seeds', category: 'Nuts & Seeds', icon: '🥜', calories: '160 kcal / handful', nutrients: ['Omega-3 Healthy Fats', 'Vitamin E', 'Magnesium'], benefits: 'Brain superfood that sharpens memory, focus, and protects body cells.', fact: 'A walnut even looks like a tiny human brain!', quiz: { q: 'Which healthy fats in walnuts support brain health?', opts: ['Omega-3 fatty acids', 'Trans fats', 'Engine oil', 'Wax'], a: 0 } },
+      { id: 'idli', name: 'Steamed Idli & Sambar', category: 'Traditional Healthy Food', icon: '🍲', calories: '150 kcal / 2 idlis', nutrients: ['Complex Carbs', 'Lentil Protein', 'Vitamins from Veggies'], benefits: 'Steamed (never deep-fried!), easy to digest, fermented for gut health, and balanced with vegetables.', fact: 'Fermenting rice and urad dal increases B-vitamins naturally!', quiz: { q: 'How are traditional idlis cooked?', opts: ['Steamed', 'Deep-fried in oil', 'Frozen', 'Charcoal grilled'], a: 0 } }
+    ];
+
+    const LANGUAGES_DATA = {
+      en: [
+        { char: 'A a', sound: '/æ/ as in Apple', word: 'Apple', emoji: '🍎', tip: 'Open your mouth wide and say "Aa-pple"!' },
+        { char: 'B b', sound: '/b/ as in Butterfly', word: 'Butterfly', emoji: '🦋', tip: 'Press your lips together gently and pop a /b/ sound!' },
+        { char: 'C c', sound: '/k/ as in Cat', word: 'Cat', emoji: '🐱', tip: 'Make a crisp /k/ sound from the back of your tongue.' },
+        { char: 'D d', sound: '/d/ as in Dolphin', word: 'Dolphin', emoji: '🐬', tip: 'Tap your tongue just behind your top teeth.' },
+        { char: 'E e', sound: '/ɛ/ as in Elephant', word: 'Elephant', emoji: '🐘', tip: 'Short /e/ sound like in egg and elephant.' },
+        { char: 'F f', sound: '/f/ as in Frog', word: 'Frog', emoji: '🐸', tip: 'Rest top teeth lightly on your bottom lip and blow air.' },
+        { char: 'G g', sound: '/g/ as in Giraffe / Grapes', word: 'Grapes', emoji: '🍇', tip: 'Hard /g/ in grapes, soft /j/ in giraffe!' },
+        { char: 'H h', sound: '/h/ as in Horse', word: 'Horse', emoji: '🐴', tip: 'Breathe out gently like warming your hands.' },
+        { char: 'L l', sound: '/l/ as in Lion', word: 'Lion', emoji: '🦁', tip: 'Lift the tip of your tongue behind your upper teeth.' },
+        { char: 'M m', sound: '/m/ as in Mango', word: 'Mango', emoji: '🥭', tip: 'Hum "Mmm" with closed lips!' },
+        { char: 'R r', sound: '/r/ as in Rocket', word: 'Rocket', emoji: '🚀', tip: 'Curl your tongue slightly without touching the roof.' },
+        { char: 'S s', sound: '/s/ as in Sun', word: 'Sun', emoji: '☀️', tip: 'Smile slightly and hiss softly like a snake.' }
+      ],
+      ml: [
+        { char: 'അ', type: 'സ്വരാക്ഷരം (Vowel)', sound: 'a (അമ്മ)', word: 'അമ്മ (Mother)', emoji: '👩', tip: 'വായ തുറന്ന് ലളിതമായി "അ" എന്ന് ഉച്ചരിക്കുക.' },
+        { char: 'ആ', type: 'സ്വരാക്ഷരം (Vowel)', sound: 'aa (ആന)', word: 'ആന (Elephant)', emoji: '🐘', tip: 'നീട്ടി "ആ" എന്ന് ഉച്ചരിക്കുക.' },
+        { char: 'ഇ', type: 'സ്വരാക്ഷരം (Vowel)', sound: 'i (ഇല)', word: 'ഇല (Leaf)', emoji: '🍃', tip: 'ചെറുതായി "ഇ" എന്ന് പറയുക.' },
+        { char: 'ഈ', type: 'സ്വരാക്ഷരം (Vowel)', sound: 'ee (ഈച്ച)', word: 'ഈച്ച (Housefly)', emoji: '🐝', tip: 'നീട്ടി "ഈ" എന്ന് ഉച്ചരിക്കുക.' },
+        { char: 'ഉ', type: 'സ്വരാക്ഷരം (Vowel)', sound: 'u (ഉറുമ്പ്)', word: 'ഉറുമ്പ് (Ant)', emoji: '🐜', tip: 'ചുണ്ടുകൾ ഉരുട്ടി "ഉ" എന്ന് പറയുക.' },
+        { char: 'ക', type: 'വ്യഞ്ജനാക്ഷരം (Consonant)', sound: 'ka (കപ്പൽ)', word: 'കപ്പൽ (Ship)', emoji: '🚢', tip: 'കണ്ഠത്തിൽ നിന്ന് "ക" എന്ന് ഉച്ചരിക്കുക.' },
+        { char: 'മ', type: 'വ്യഞ്ജനാക്ഷരം (Consonant)', sound: 'ma (മരം)', word: 'മരം (Tree)', emoji: '🌳', tip: 'ചുണ്ടുകൾ ചേർത്ത് "മ" എന്ന് പറയുക.' },
+        { char: 'ൻ', type: 'ചില്ലക്ഷരം (Chillaksharam)', sound: 'n (അവൻ / മാൻ)', word: 'മാൻ (Deer)', emoji: '🦌', tip: 'സ്വരമില്ലാതെ അവസാനിക്കുന്ന ശുദ്ധ വ്യഞ്ജനമാണ് ചില്ലക്ഷരം.' },
+        { char: 'ൽ', type: 'ചില്ലക്ഷരം (Chillaksharam)', sound: 'l (പാൽ)', word: 'പാൽ (Milk)', emoji: '🥛', tip: 'നാവ് മുകളിലേക്ക് ഉയർത്തി "ൽ" എന്ന് നിർത്തുക.' }
+      ],
+      ar: [
+        { char: 'أ', type: 'Alif (ألف)', sound: 'A / أَ (Fatha) • إِ (Kasra) • أُ (Damma)', word: 'أَسَد (Asad - Lion)', emoji: '🦁', tip: 'Initial: أـ | Medial: ـأ | Final: ـأ' },
+        { char: 'ب', type: 'Baa (باء)', sound: 'Ba / بَ (Fatha) • بِ (Kasra) • بُ (Damma)', word: 'بَيْت (Bayt - House)', emoji: '🏠', tip: 'Initial: بـ | Medial: ـبـ | Final: ـب (One dot below)' },
+        { char: 'ت', type: 'Taa (تاء)', sound: 'Ta / تَ • تِ • تُ', word: 'تُفَّاح (Tuffah - Apple)', emoji: '🍎', tip: 'Initial: تـ | Medial: ـتـ | Final: ـت (Two dots above)' },
+        { char: 'ج', type: 'Jeem (جيم)', sound: 'Ja / جَ • جِ • جُ', word: 'جَمَل (Jamal - Camel)', emoji: '🐪', tip: 'Initial: جـ | Medial: ـجـ | Final: ـج' },
+        { char: 'س', type: 'Seen (سين)', sound: 'Sa / سَ • سِ • سُ', word: 'سَمَكَة (Samakah - Fish)', emoji: '🐟', tip: 'Initial: سـ | Medial: ـسـ | Final: ـس' },
+        { char: 'ش', type: 'Sheen (شين)', sound: 'Sha / شَ • شِ • شُ', word: 'شَمْس (Shams - Sun)', emoji: '☀️', tip: 'Initial: شـ | Medial: ـشـ | Final: ـش (Three dots above)' },
+        { char: 'ق', type: 'Qaf (قاف)', sound: 'Qa / قَ • قِ • قُ', word: 'قَمَر (Qamar - Moon)', emoji: '🌙', tip: 'Initial: قـ | Medial: ـقـ | Final: ـق' },
+        { char: 'ك', type: 'Kaf (كاف)', sound: 'Ka / كَ • كِ • كُ', word: 'كِتَاب (Kitab - Book)', emoji: '📚', tip: 'Initial: كـ | Medial: ـكـ | Final: ـك' }
+      ]
+    };
+
+    const QUIZZES_DB = [
+      { id: 1, cat: 'Science', minClass: 1, type: 'mcq', q: 'Which planet in our Solar System is known as the Red Planet?', opts: ['Venus', 'Mars', 'Jupiter', 'Saturn'], ans: 1, exp: 'Mars looks reddish because its soil is rich in iron oxide (rust)!' },
+      { id: 2, cat: 'Math', minClass: 1, type: 'mcq', q: 'What is 15 × 6?', opts: ['75', '80', '90', '96'], ans: 2, exp: '15 × 6 = (10 × 6) + (5 × 6) = 60 + 30 = 90.' },
+      { id: 3, cat: 'GK', minClass: 1, type: 'tf', q: 'True or False: Kerala is famously known as "God’s Own Country" and is located on India’s Malabar Coast.', opts: ['True', 'False'], ans: 0, exp: 'True! Kerala lies along the lush southwestern Malabar Coast of India.' },
+      { id: 4, cat: 'Science', minClass: 4, type: 'mcq', q: 'Which gas do plants absorb from the air during photosynthesis?', opts: ['Oxygen', 'Carbon Dioxide', 'Nitrogen', 'Helium'], ans: 1, exp: 'Plants take in Carbon Dioxide and release fresh Oxygen!' },
+      { id: 5, cat: 'English', minClass: 1, type: 'fill', q: 'Complete the proverb: "A stitch in time saves ____."', opts: ['five', 'nine', 'ten', 'two'], ans: 1, exp: '"A stitch in time saves nine" means fixing a small problem early prevents a bigger one later.' },
+      { id: 6, cat: 'Malayalam', minClass: 1, type: 'mcq', q: 'കേരളത്തിന്റെ ഔദ്യോഗിക മൃഗം ഏതാണ്? (State Animal of Kerala)', opts: ['കടുവ (Tiger)', 'ആന (Elephant)', 'മാൻ (Deer)', 'സിംഹം (Lion)'], ans: 1, exp: 'ഇന്ത്യൻ ആന (Indian Elephant) ആണ് കേരളത്തിന്റെ ഔദ്യോഗിക മൃഗം.' },
+      { id: 7, cat: 'Arabic', minClass: 1, type: 'mcq', q: 'What does the Arabic word "قَمَر" (Qamar) mean?', opts: ['Sun', 'Star', 'Moon', 'Cloud'], ans: 2, exp: 'قَمَر (Qamar) means Moon, while شَمْس (Shams) means Sun.' },
+      { id: 8, cat: 'Sports', minClass: 1, type: 'mcq', q: 'Who is known as the "Payyoli Express" of Indian athletics?', opts: ['P. T. Usha', 'Sania Mirza', 'Mary Kom', 'P. V. Sindhu'], ans: 0, exp: 'P. T. Usha, born in Payyoli, Kerala, is one of India’s greatest track-and-field legends!' },
+      { id: 9, cat: 'Nutrition', minClass: 1, type: 'tf', q: 'True or False: Drinking plenty of clean water helps carry nutrients and keeps your brain alert.', opts: ['True', 'False'], ans: 0, exp: 'True! Hydration supports digestion, temperature control, and concentration.' },
+      { id: 10, cat: 'Logic', minClass: 3, type: 'mcq', q: 'Find the next number in the pattern: 2, 4, 8, 16, ___?', opts: ['20', '24', '32', '30'], ans: 2, exp: 'Each number is doubled (multiplied by 2): 16 × 2 = 32!' },
+      { id: 11, cat: 'Science', minClass: 6, type: 'mcq', q: 'What is the chemical formula of pure water?', opts: ['CO2', 'H2O', 'O2', 'NaCl'], ans: 1, exp: 'Each water molecule has 2 Hydrogen atoms and 1 Oxygen atom (H₂O).' },
+      { id: 12, cat: 'Math', minClass: 6, type: 'mcq', q: 'What is the sum of angles inside any triangle?', opts: ['90°', '180°', '270°', '360°'], ans: 1, exp: 'The three interior angles of every triangle always add up to 180 degrees.' }
+    ];
+
+    const STORIES_DB = [
+      {
+        id: 'story-1',
+        lang: 'en',
+        category: 'Kindness & Nature',
+        title: 'Maya and the Whispering Banyan Tree',
+        cover: '🌳🦉✨',
+        readTime: '3 min',
+        pages: [
+          'In a quiet village beside a sparkling river lived a curious girl named Maya. Every afternoon, she sat beneath an ancient Banyan tree whose aerial roots hung like swings.',
+          'One windy day, Maya noticed a tiny baby owl shivering near a hollow trunk, separated from its nest. Instead of frightening it, Maya gently fetched a warm basket lined with soft dry leaves and called her grandfather.',
+          'Together, they safely placed the owlet back on a sturdy branch. That night, the mother owl hooted a joyful lullaby, and Maya realized that caring for even the smallest creature makes the whole world brighter.'
+        ],
+        vocab: [
+          { word: 'Ancient', meaning: 'Very old, having lived for many years' },
+          { word: 'Sturdy', meaning: 'Strong and solid' }
+        ],
+        moral: 'Small acts of kindness and respect for nature create big ripples of joy.',
+        question: { q: 'How did Maya help the baby owl?', opts: ['She kept it in a cage', 'She asked her grandfather to safely return it to a sturdy branch', 'She ignored it'], a: 1 }
+      },
+      {
+        id: 'story-2',
+        lang: 'ml',
+        category: 'സത്യസന്ധത (Honesty)',
+        title: 'അപ്പുവും സ്വർണ്ണ മാമ്പഴവും (Appu and the Golden Mango)',
+        cover: '🥭👦🌟',
+        readTime: '3 min',
+        pages: [
+          'ഒരു കൊച്ചു ഗ്രാമത്തിൽ അപ്പു എന്നൊരു മിടുക്കൻ കുട്ടി ഉണ്ടായിരുന്നു. അവന്റെ മുത്തശ്ശിയുടെ തോട്ടത്തിൽ മധുരമുള്ള ഒരു മാവ് ഉണ്ടായിരുന്നു.',
+          'ഒരു ദിവസം കാറ്റടിച്ചപ്പോൾ തോട്ടത്തിലെ ഏറ്റവും വലിയ മാമ്പഴം താഴെ വീണു. അപ്പു അത് എടുത്തു നോക്കി. പക്ഷേ അത് അയൽവീട്ടിലെ രാമു ചേട്ടന്റെ പറമ്പിലാണ് വീണതെന്ന് അവൻ മനസ്സിലാക്കി.',
+          'ആരും കാണുന്നില്ലെങ്കിലും അപ്പു ആ മാമ്പഴം രാമു ചേട്ടന് തിരികെ നൽകി. അപ്പുവിന്റെ സത്യസന്ധതയിൽ സന്തോഷിച്ച രാമു ചേട്ടൻ പകുതി മാമ്പഴം അവന് സ്നേഹത്തോടെ സമ്മാനിച്ചു.'
+        ],
+        vocab: [
+          { word: 'സത്യസന്ധത', meaning: 'Honesty / Truthfulness' },
+          { word: 'തോട്ടം', meaning: 'Garden / Orchard' }
+        ],
+        moral: 'ആരും കാണുന്നില്ലെങ്കിലും സത്യം പറയുന്നതാണ് യഥാർത്ഥ ധൈര്യം.',
+        question: { q: 'നിലത്തു വീണ മാമ്പഴം അപ്പു എന്തു ചെയ്തു?', opts: ['ഒറ്റയ്ക്ക് തിന്നു', 'ഉടമസ്ഥനായ രാമു ചേട്ടന് തിരികെ നൽകി', 'കളഞ്ഞു'], a: 1 }
+      },
+      {
+        id: 'story-3',
+        lang: 'ar',
+        category: 'الشجاعة والتعاون (Courage & Teamwork)',
+        title: 'سامي والنملة النشيطة (Sami and the Busy Ant)',
+        cover: '🐜🌻📖',
+        readTime: '3 min',
+        pages: [
+          'كان سامي يجلس في الحديقة يجد صعوبة في حل مسألة حسابية، فشعر بالتعب وكاد أن يستسلم.',
+          'نظر سامي إلى الأرض فرأى نملة صغيرة تحاول حمل حبة قمح كبيرة. سقطت الحبة ثلاث مرات، لكن النملة لم تيأس وحاولت من جديد حتى أوصلتها إلى بيتها.',
+          'ابتسم سامي وعاد إلى كتابه بعزيمة جديدة، وحلّ المسألة بنجاح! تعلم سامي أن المثابرة تصنع النجاح.'
+        ],
+        vocab: [
+          { word: 'المثابرة', meaning: 'Perseverance / Never giving up' },
+          { word: 'الحديقة', meaning: 'The garden' }
+        ],
+        moral: 'لا تستسلم أبداً؛ المحاولة والصبر يقودان دائماً إلى النجاح.',
+        question: { q: 'ماذا تعلم سامي من النملة الصغيرة؟', opts: ['النوم طويلاً', 'المثابرة وعدم الاستسلام', 'ترك الدراسة'], a: 1 }
+      },
+      {
+        id: 'story-4',
+        lang: 'en',
+        category: 'Science Adventure',
+        title: 'Leo’s Midnight Rocket to the Moon',
+        cover: '🚀🌕🔭',
+        readTime: '4 min',
+        pages: [
+          'Leo loved gazing through his cardboard telescope every night. One evening, his silver desk lamp blinked three times and transformed into a friendly mini-shuttle!',
+          'Zooming past twinkling stars, Leo landed softly on the dusty lunar surface. He noticed he could jump six times higher than on Earth because the Moon’s gravity is weaker!',
+          'Before sunrise, Leo zoomed back into bed with his notebook full of craters and constellations, excited to share real space science with his class.'
+        ],
+        vocab: [
+          { word: 'Gravity', meaning: 'The invisible force that pulls objects toward a planet or moon' },
+          { word: 'Constellation', meaning: 'A group of stars forming a recognizable pattern in the sky' }
+        ],
+        moral: 'Curiosity and imagination are the launchpads of every great scientist.',
+        question: { q: 'Why could Leo jump higher on the Moon?', opts: ['He wore spring shoes', 'The Moon has weaker gravity than Earth', 'There is no dust'], a: 1 }
+      }
+    ];
+
+    // =========================================================================
+    // 4. SPEECH SYNTHESIS (TEXT-TO-SPEECH) & TOASTS
+    // =========================================================================
+    function speakText(text, langCode = 'en-US') {
+      if (!('speechSynthesis' in window)) {
+        showToast('Audio narration is not supported in this browser.', 'amber');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      if (langCode === 'ml' || langCode === 'ml-IN') utter.lang = 'ml-IN';
+      else if (langCode === 'ar' || langCode === 'ar-SA') utter.lang = 'ar-SA';
+      else utter.lang = 'en-US';
+      utter.rate = 0.92;
+      utter.pitch = 1.08;
+      window.speechSynthesis.speak(utter);
+      showToast('🔊 Reading aloud...', 'indigo');
+    }
+
+    function showToast(msg, color = 'indigo') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        indigo: 'bg-indigo-600 text-white',
+        emerald: 'bg-emerald-600 text-white',
+        amber: 'bg-amber-500 text-slate-900',
+        rose: 'bg-rose-600 text-white',
+        purple: 'bg-purple-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 transform transition-all duration-300 translate-x-6 opacity-0 ${colors[color] || colors.indigo}`;
+      el.innerHTML = `<span>✨</span><span>${msg}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-x-6', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-x-6');
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & SHELL RENDERING
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'home', icon: '🏠', color: 'text-indigo-500' },
+      { id: 'school', icon: '📚', color: 'text-blue-500' },
+      { id: 'tutor', icon: '🤖', color: 'text-purple-500' },
+      { id: 'sports', icon: '⚽', color: 'text-emerald-500' },
+      { id: 'health', icon: '🥗', color: 'text-lime-600' },
+      { id: 'languages', icon: '🔤', color: 'text-amber-500' },
+      { id: 'quizzes', icon: '🏆', color: 'text-orange-500' },
+      { id: 'games', icon: '🎮', color: 'text-pink-500' },
+      { id: 'stories', icon: '📖', color: 'text-rose-500' },
+      { id: 'studio', icon: '🎨', color: 'text-cyan-500' },
+      { id: 'progress', icon: '📈', color: 'text-teal-500' },
+      { id: 'parent', icon: '🛡️', color: 'text-slate-500' },
+      { id: 'settings', icon: '⚙️', color: 'text-slate-500' }
+    ];
+
+    function renderNavigation() {
+      const navLabels = I18N[state.lang]?.nav || I18N.en.nav;
+      const html = NAV_ITEMS.map(item => {
+        const active = state.activeRoute === item.id;
+        const locked = state.parentSettings.allowedModules[item.id] === false;
+        return `
+          <button onclick="navigate('${item.id}')"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-bold transition-all ${
+              active
+                ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md scale-[1.01]'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-800/80'
+            }">
+            <span class="flex items-center gap-3 truncate">
+              <span class="text-lg">${item.icon}</span>
+              <span class="truncate">${navLabels[item.id]}</span>
+            </span>
+            ${locked ? '<i class="fa-solid fa-lock text-xs opacity-60"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('desktop-nav').innerHTML = html;
+      document.getElementById('mobile-nav').innerHTML = html;
+    }
+
+    function navigate(routeId) {
+      if (state.parentSettings.allowedModules[routeId] === false) {
+        showToast('This section is paused by Parent Settings 🛡️', 'rose');
+        return;
+      }
+      state.activeRoute = routeId;
+      saveState();
+      renderNavigation();
+      document.getElementById('mobile-drawer').classList.add('hidden');
+      const navLabels = I18N[state.lang]?.nav || I18N.en.nav;
+      document.getElementById('page-breadcrumb').textContent = navLabels[routeId] || routeId;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderActiveView();
+    }
+
+    function toggleMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.toggle('hidden');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      applyTheme();
+      saveState();
+    }
+
+    function applyTheme() {
+      if (state.theme === 'dark') document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+    }
+
+    function setAppLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      updateLangButtons();
+      renderNavigation();
+      renderActiveView();
+    }
+
+    function updateLangButtons() {
+      document.querySelectorAll('[data-lang-btn]').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-lang-btn') === state.lang;
+        btn.className = isCurrent
+          ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition';
+      });
+    }
+
+    function updateGlobalHUD() {
+      document.getElementById('sidebar-avatar').textContent = state.profile.avatar;
+      document.getElementById('mobile-avatar').textContent = state.profile.avatar;
+      document.getElementById('sidebar-name').textContent = state.profile.name;
+      document.getElementById('sidebar-meta').textContent = `Class ${state.profile.studentClass} • ${state.profile.board}`;
+      document.getElementById('sidebar-xp').textContent = state.progress.xp;
+      document.getElementById('mobile-xp').textContent = state.progress.xp;
+      document.getElementById('sidebar-streak').textContent = state.progress.streak;
+      document.getElementById('session-minutes').textContent = state.progress.dailyMinutes;
+      document.getElementById('limit-minutes').textContent = state.parentSettings.dailyLimitMinutes;
+    }
+
+    // =========================================================================
+    // 6. ONBOARDING & PROFILE MODAL
+    // =========================================================================
+    let selectedAvatar = state.profile.avatar;
+    let selectedInterests = [...state.profile.interests];
+
+    function openOnboarding(allowClose = false) {
+      selectedAvatar = state.profile.avatar;
+      selectedInterests = [...state.profile.interests];
+      document.getElementById('input-name').value = state.profile.name;
+      document.getElementById('input-age').value = state.profile.age;
+      document.getElementById('input-class').value = state.profile.studentClass;
+      document.getElementById('input-board').value = state.profile.board;
+      document.getElementById('input-lang').value = state.lang;
+
+      const closeBtn = document.getElementById('close-onboarding-btn');
+      if (allowClose || state.onboarded) closeBtn.classList.remove('hidden');
+      else closeBtn.classList.add('hidden');
+
+      renderOnboardingPickers();
+      const modal = document.getElementById('onboarding-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOnboarding() {
+      const modal = document.getElementById('onboarding-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderOnboardingPickers() {
+      const avatarContainer = document.getElementById('avatar-picker');
+      const icons = ['🦁', '🐼', '🦊', '🦄', '🧑‍🚀', '🐯', '🦉', '🐬', '🦋', '🦖', '🤖', '🐧'];
+      avatarContainer.innerHTML = icons.map(av => `
+        <button type="button" onclick="selectAvatar('${av}')"
+          class="h-12 rounded-2xl text-2xl flex items-center justify-center transition ${
+            selectedAvatar === av
+              ? 'bg-indigo-600 text-white scale-110 shadow-md ring-2 ring-indigo-300'
+              : 'bg-slate-100 dark:bg-slate-800 hover:scale-105'
+          }">${av}</button>
+      `).join('');
+
+      const interestContainer = document.getElementById('interest-picker');
+      interestContainer.innerHTML = INTERESTS.map(item => {
+        const active = selectedInterests.includes(item);
+        return `
+          <button type="button" onclick="toggleInterest('${item}')"
+            class="px-3 py-1.5 rounded-full text-xs font-bold transition ${
+              active
+                ? 'bg-pink-500 text-white shadow-xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+            }">${item}</button>
+        `;
+      }).join('');
+    }
+
+    function selectAvatar(av) {
+      selectedAvatar = av;
+      renderOnboardingPickers();
+    }
+
+    function toggleInterest(item) {
+      if (selectedInterests.includes(item)) {
+        selectedInterests = selectedInterests.filter(i => i !== item);
+      } else {
+        selectedInterests.push(item);
+      }
+      renderOnboardingPickers();
+    }
+
+    function saveStudentProfile(e) {
+      e.preventDefault();
+      state.onboarded = true;
+      state.profile = {
+        name: document.getElementById('input-name').value.trim() || 'Explorer',
+        age: parseInt(document.getElementById('input-age').value, 10) || 9,
+        studentClass: parseInt(document.getElementById('input-class').value, 10) || 4,
+        board: document.getElementById('input-board').value,
+        avatar: selectedAvatar,
+        interests: selectedInterests.length ? selectedInterests : ['Science & Space']
+      };
+      state.lang = document.getElementById('input-lang').value;
+      saveState();
+      updateLangButtons();
+      renderNavigation();
+      closeOnboarding();
+      showToast(`Welcome aboard, ${state.profile.name}! 🎉`, 'emerald');
+      renderActiveView();
+    }
+
+    // =========================================================================
+    // 7. VIEW ROUTER
+    // =========================================================================
+    function renderActiveView() {
+      const container = document.getElementById('app-view');
+      switch (state.activeRoute) {
+        case 'home': container.innerHTML = renderHomeView(); break;
+        case 'school': renderSchoolView(container); break;
+        case 'tutor': renderTutorView(container); break;
+        case 'sports': renderSportsView(container); break;
+        case 'health': renderHealthView(container); break;
+        case 'languages': renderLanguagesView(container); break;
+        case 'quizzes': renderQuizzesView(container); break;
+        case 'games': renderGamesView(container); break;
+        case 'stories': renderStoriesView(container); break;
+        case 'studio': renderStudioView(container); break;
+        case 'progress': container.innerHTML = renderProgressView(); break;
+        case 'parent': renderParentView(container); break;
+        case 'settings': container.innerHTML = renderSettingsView(); break;
+        default: container.innerHTML = renderHomeView();
+      }
+    }
+
+    // =========================================================================
+    // 8. HOME DASHBOARD VIEW
+    // =========================================================================
+    function renderHomeView() {
+      const { name, avatar, studentClass, board, interests } = state.profile;
+      const allLessons = [...LESSONS_DB, ...state.customContent.lessons];
+      const recommendedLesson = allLessons.find(l => studentClass >= l.minClass && studentClass <= l.maxClass) || allLessons[0];
+      const foodOfDay = FOODS_DB[new Date().getDate() % FOODS_DB.length];
+      const storyOfDay = STORIES_DB.find(s => s.lang === state.lang) || STORIES_DB[0];
+
+      return `
+        <div class="space-y-6">
+          <!-- Hero Welcome Banner -->
+          <div class="clay-card p-6 sm:p-8 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="flex items-center gap-4 sm:gap-5">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/20 backdrop-blur-md flex items-center justify-center text-5xl sm:text-6xl shadow-lg animate-float shrink-0">
+                  ${avatar}
+                </div>
+                <div>
+                  <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider mb-2">
+                    Class ${studentClass} • ${board} Syllabus
+                  </span>
+                  <h2 class="font-display text-2xl sm:text-4xl font-bold leading-tight">
+                    ${t('welcome')}, ${name}! 👋
+                  </h2>
+                  <p class="text-white/90 text-sm sm:text-base mt-1 font-medium">${t('tagline')}</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <button onclick="navigate('tutor')" class="px-5 py-3.5 rounded-2xl bg-amber-400 text-slate-900 font-display font-bold text-sm sm:text-base clay-pill flex items-center gap-2">
+                  <span>🤖</span> Ask AI Tutor
+                </button>
+                <button onclick="navigate('school')" class="px-5 py-3.5 rounded-2xl bg-white text-indigo-700 font-display font-bold text-sm sm:text-base clay-pill flex items-center gap-2">
+                  <span>📚</span> Start Lesson
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Stats Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="clay-card p-4 flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 flex items-center justify-center text-2xl">⭐</div>
+              <div>
+                <div class="text-xs font-bold text-slate-400 uppercase">Total XP</div>
+                <div class="font-display font-bold text-2xl">${state.progress.xp}</div>
+              </div>
+            </div>
+            <div class="clay-card p-4 flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 flex items-center justify-center text-2xl">📘</div>
+              <div>
+                <div class="text-xs font-bold text-slate-400 uppercase">Lessons Done</div>
+                <div class="font-display font-bold text-2xl">${state.progress.lessonsCompleted.length}</div>
+              </div>
+            </div>
+            <div class="clay-card p-4 flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-pink-100 dark:bg-pink-900/40 text-pink-600 flex items-center justify-center text-2xl">🏆</div>
+              <div>
+                <div class="text-xs font-bold text-slate-400 uppercase">Best Quiz</div>
+                <div class="font-display font-bold text-2xl">${state.progress.quizHighScore}%</div>
+              </div>
+            </div>
+            <div class="clay-card p-4 flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-900/40 text-sky-600 flex items-center justify-center text-2xl">💧</div>
+              <div>
+                <div class="text-xs font-bold text-slate-400 uppercase">Water Today</div>
+                <div class="font-display font-bold text-2xl">${state.progress.waterGlasses}/8</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Today's Learning Plan & Continue Learning -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 clay-card p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-xl font-bold flex items-center gap-2">🎯 Today's Personalized Learning Plan</h3>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300">Class ${studentClass}</span>
+              </div>
+              <div class="space-y-3">
+                <div onclick="navigate('school')" class="clay-inset p-4 flex items-center justify-between cursor-pointer hover:scale-[1.01] transition">
+                  <div class="flex items-center gap-3.5">
+                    <span class="text-3xl">🔬</span>
+                    <div>
+                      <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase">Continue School Lesson</div>
+                      <div class="font-display font-bold text-base">${recommendedLesson.title}</div>
+                    </div>
+                  </div>
+                  <span class="px-3.5 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold">Open ➔</span>
+                </div>
+
+                <div onclick="navigate('languages')" class="clay-inset p-4 flex items-center justify-between cursor-pointer hover:scale-[1.01] transition">
+                  <div class="flex items-center gap-3.5">
+                    <span class="text-3xl">🔤</span>
+                    <div>
+                      <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400 uppercase">Trilingual Practice</div>
+                      <div class="font-display font-bold text-base">Trace & Pronounce: English A–Z • മലയാളം • العربية</div>
+                    </div>
+                  </div>
+                  <span class="px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">Practice ➔</span>
+                </div>
+
+                <div onclick="navigate('games')" class="clay-inset p-4 flex items-center justify-between cursor-pointer hover:scale-[1.01] transition">
+                  <div class="flex items-center gap-3.5">
+                    <span class="text-3xl">🚀</span>
+                    <div>
+                      <div class="text-xs font-extrabold text-pink-600 dark:text-pink-400 uppercase">Featured Brain Game</div>
+                      <div class="font-display font-bold text-base">Math Rocket Puzzle & Memory Flip Safari</div>
+                    </div>
+                  </div>
+                  <span class="px-3.5 py-2 rounded-xl bg-pink-500 text-white text-xs font-bold">Play ➔</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Healthy Food & Story of the Day -->
+            <div class="space-y-6">
+              <div class="clay-card p-5 bg-gradient-to-br from-lime-50 to-emerald-50 dark:from-slate-800 dark:to-emerald-950/40">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">🥗 Healthy Food of the Day</span>
+                  <button onclick="navigate('health')" class="text-xs font-bold underline text-emerald-700 dark:text-emerald-300">More Foods</button>
+                </div>
+                <div class="flex items-center gap-3.5 mt-2">
+                  <div class="text-5xl">${foodOfDay.icon}</div>
+                  <div>
+                    <h4 class="font-display font-bold text-lg">${foodOfDay.name}</h4>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2">${foodOfDay.benefits}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="clay-card p-5 bg-gradient-to-br from-amber-50 to-rose-50 dark:from-slate-800 dark:to-rose-950/30">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">📖 Story of the Day</span>
+                  <button onclick="navigate('stories')" class="text-xs font-bold underline text-rose-700 dark:text-rose-300">Story Library</button>
+                </div>
+                <div class="flex items-center gap-3.5 mt-2">
+                  <div class="text-4xl">${storyOfDay.cover}</div>
+                  <div>
+                    <h4 class="font-display font-bold text-base">${storyOfDay.title}</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${storyOfDay.category} • ${storyOfDay.readTime}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Explore Worlds Grid -->
+          <div>
+            <h3 class="font-display text-xl font-bold mb-4">🌍 Explore All Learning Worlds</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              ${[
+                { route: 'school', title: 'School Class 1–10', icon: '📚', bg: 'from-blue-500 to-indigo-600' },
+                { route: 'tutor', title: 'AI Smart Tutor', icon: '🤖', bg: 'from-purple-500 to-pink-600' },
+                { route: 'sports', title: 'Sports World', icon: '⚽', bg: 'from-emerald-500 to-teal-600' },
+                { route: 'health', title: 'Health & Nutrition', icon: '🥗', bg: 'from-lime-500 to-green-600' },
+                { route: 'languages', title: 'EN • ML • AR ABC', icon: '🔤', bg: 'from-amber-500 to-orange-600' },
+                { route: 'quizzes', title: 'Quiz Center', icon: '🏆', bg: 'from-orange-500 to-red-500' },
+                { route: 'games', title: 'Games World', icon: '🎮', bg: 'from-pink-500 to-rose-600' },
+                { route: 'stories', title: 'Story Library', icon: '📖', bg: 'from-rose-500 to-purple-600' },
+                { route: 'studio', title: 'Creative Studio', icon: '🎨', bg: 'from-cyan-500 to-blue-600' },
+                { route: 'progress', title: 'Certificates & XP', icon: '🎓', bg: 'from-teal-500 to-emerald-600' }
+              ].map(card => `
+                <button onclick="navigate('${card.route}')" class="clay-card clay-card-hover p-4 text-center flex flex-col items-center justify-center gap-2.5 group">
+                  <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${card.bg} text-white text-3xl flex items-center justify-center shadow-md group-hover:scale-110 transition">
+                    ${card.icon}
+                  </div>
+                  <span class="font-display font-bold text-sm">${card.title}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. SCHOOL EDUCATION VIEW (CLASS 1–10, SYLLABUS, PAGE READER, PRACTICE)
+    // =========================================================================
+    let schoolState = {
+      selectedClass: state.profile.studentClass,
+      selectedBoard: state.profile.board,
+      selectedSubject: 'all',
+      activeLessonId: null,
+      activePageIdx: 0,
+      quizAnswered: null
+    };
+
+    function renderSchoolView(container) {
+      const allLessons = [...LESSONS_DB, ...state.customContent.lessons];
+
+      if (schoolState.activeLessonId) {
+        const lesson = allLessons.find(l => l.id === schoolState.activeLessonId);
+        if (!lesson) { schoolState.activeLessonId = null; return renderSchoolView(container); }
+        const page = lesson.pages[schoolState.activePageIdx] || lesson.pages[0];
+        const isLastPage = schoolState.activePageIdx === lesson.pages.length - 1;
+
+        container.innerHTML = `
+          <div class="space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <button onclick="schoolState.activeLessonId=null; renderActiveView();" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 font-bold text-sm shadow-xs hover:scale-105 transition">
+                ← Back to Chapters
+              </button>
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">
+                  Class ${schoolState.selectedClass} • ${schoolState.selectedBoard}
+                </span>
+                <button onclick="speakText(\`${page.heading}. ${page.body}. ${page.definition}\`, '${lesson.subject === 'malayalam' ? 'ml' : lesson.subject === 'arabic' ? 'ar' : 'en'}')"
+                  class="px-4 py-2 rounded-2xl bg-amber-400 text-slate-900 font-bold text-xs clay-pill">
+                  🔊 Read Lesson Aloud
+                </button>
+              </div>
+            </div>
+
+            <div class="clay-card p-6 sm:p-8">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-500 mb-1">${lesson.chapter}</div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold mb-6">${lesson.title}</h2>
+
+              <!-- Page Tabs -->
+              <div class="flex gap-2 mb-6 overflow-x-auto pb-1">
+                ${lesson.pages.map((p, idx) => `
+                  <button onclick="schoolState.activePageIdx=${idx}; renderActiveView();"
+                    class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${
+                      schoolState.activePageIdx === idx
+                        ? 'bg-indigo-600 text-white shadow'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }">Page ${idx + 1}</button>
+                `).join('')}
+              </div>
+
+              <!-- Lesson Page Content -->
+              <div class="space-y-5">
+                <h3 class="font-display text-xl font-bold text-indigo-600 dark:text-indigo-400">${page.heading}</h3>
+                <p class="text-base sm:text-lg leading-relaxed">${page.body}</p>
+
+                <div class="clay-inset p-4 sm:p-5 bg-amber-50/70 dark:bg-amber-950/30 border-l-4 border-amber-400">
+                  <div class="text-xs font-extrabold uppercase text-amber-700 dark:text-amber-300 mb-1">💡 Key Definition</div>
+                  <p class="font-bold text-sm sm:text-base">${page.definition}</p>
+                </div>
+
+                <div class="clay-inset p-4 sm:p-5 bg-emerald-50/70 dark:bg-emerald-950/30 border-l-4 border-emerald-500">
+                  <div class="text-xs font-extrabold uppercase text-emerald-700 dark:text-emerald-300 mb-1">🌟 Real-Life Example</div>
+                  <p class="text-sm sm:text-base">${page.example}</p>
+                </div>
+
+                <div class="p-5 rounded-3xl bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border-2 border-dashed border-indigo-300 dark:border-indigo-700 text-center font-display font-bold text-base sm:text-lg">
+                  ${page.diagram}
+                </div>
+              </div>
+
+              <!-- Page Controls -->
+              <div class="flex items-center justify-between mt-8 pt-6 border-t border-slate-200 dark:border-slate-700">
+                <button ${schoolState.activePageIdx === 0 ? 'disabled' : ''}
+                  onclick="schoolState.activePageIdx--; renderActiveView();"
+                  class="px-5 py-3 rounded-2xl bg-slate-200 dark:bg-slate-800 font-bold text-sm disabled:opacity-40">
+                  ← Previous Page
+                </button>
+                ${!isLastPage ? `
+                  <button onclick="schoolState.activePageIdx++; renderActiveView();"
+                    class="px-6 py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm clay-pill">
+                    Next Page →
+                  </button>
+                ` : `
+                  <button onclick="completeLesson('${lesson.id}')"
+                    class="px-6 py-3 rounded-2xl bg-emerald-500 text-white font-bold text-sm clay-pill">
+                    ✅ Complete Lesson (+30 XP)
+                  </button>
+                `}
+              </div>
+            </div>
+
+            <!-- Chapter Summary & Mini Check -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="clay-card p-6">
+                <h4 class="font-display font-bold text-lg mb-2">📝 Revision Summary</h4>
+                <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">${lesson.summary}</p>
+              </div>
+              <div class="clay-card p-6">
+                <h4 class="font-display font-bold text-lg mb-2">❓ Quick Chapter Check</h4>
+                <p class="font-bold text-sm mb-3">${lesson.quiz.question}</p>
+                <div class="space-y-2">
+                  ${lesson.quiz.options.map((opt, idx) => `
+                    <button onclick="checkLessonQuiz(${idx}, ${lesson.quiz.answer}, \`${lesson.quiz.explanation}\`)"
+                      class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
+                      ${String.fromCharCode(65 + idx)}. ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+                <div id="lesson-quiz-feedback" class="mt-3 text-xs font-bold"></div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const filteredLessons = allLessons.filter(l => {
+        const subMatch = schoolState.selectedSubject === 'all' || l.subject === schoolState.selectedSubject;
+        return subMatch;
+      });
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="clay-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold">📚 School Learning Universe</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Structured lessons aligned with Kerala State & CBSE syllabi for Classes 1 to 10.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <select onchange="schoolState.selectedClass=parseInt(this.value); renderActiveView();"
+                class="px-4 py-2.5 rounded-2xl bg-indigo-50 dark:bg-slate-800 font-bold text-sm border-2 border-indigo-200 dark:border-slate-700">
+                ${[1,2,3,4,5,6,7,8,9,10].map(c => `<option value="${c}" ${schoolState.selectedClass === c ? 'selected' : ''}>Class ${c}</option>`).join('')}
+              </select>
+              <select onchange="schoolState.selectedBoard=this.value; renderActiveView();"
+                class="px-4 py-2.5 rounded-2xl bg-emerald-50 dark:bg-slate-800 font-bold text-sm border-2 border-emerald-200 dark:border-slate-700">
+                <option value="Kerala State" ${schoolState.selectedBoard === 'Kerala State' ? 'selected' : ''}>Kerala State Syllabus</option>
+                <option value="CBSE" ${schoolState.selectedBoard === 'CBSE' ? 'selected' : ''}>CBSE Curriculum</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Subject Filter Pills -->
+          <div class="flex gap-2.5 overflow-x-auto pb-2">
+            <button onclick="schoolState.selectedSubject='all'; renderActiveView();"
+              class="px-4 py-2.5 rounded-2xl text-xs font-extrabold whitespace-nowrap transition ${
+                schoolState.selectedSubject === 'all' ? 'bg-indigo-600 text-white shadow' : 'clay-card'
+              }">🌟 All Subjects</button>
+            ${SCHOOL_SUBJECTS.map(sub => `
+              <button onclick="schoolState.selectedSubject='${sub.id}'; renderActiveView();"
+                class="px-4 py-2.5 rounded-2xl text-xs font-extrabold whitespace-nowrap flex items-center gap-2 transition ${
+                  schoolState.selectedSubject === sub.id ? 'bg-indigo-600 text-white shadow' : 'clay-card'
+                }">
+                <span>${sub.icon}</span>
+                <span>${state.lang === 'ml' ? sub.ml : state.lang === 'ar' ? sub.ar : sub.name}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Lessons Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${filteredLessons.map(lesson => {
+              const subInfo = SCHOOL_SUBJECTS.find(s => s.id === lesson.subject) || SCHOOL_SUBJECTS[0];
+              const done = state.progress.lessonsCompleted.includes(lesson.id);
+              const levelTag = schoolState.selectedClass >= 6 ? 'Middle / High School Depth' : 'Primary Interactive Mode';
+              return `
+                <div class="clay-card clay-card-hover p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="px-3 py-1 rounded-xl bg-gradient-to-r ${subInfo.color} text-white text-xs font-extrabold">
+                        ${subInfo.icon} ${subInfo.name}
+                      </span>
+                      ${done ? '<span class="text-xs font-extrabold text-emerald-500">✅ Completed</span>' : `<span class="text-[11px] font-bold text-slate-400">Class ${lesson.minClass}–${lesson.maxClass}</span>`}
+                    </div>
+                    <div class="text-xs font-bold text-indigo-500 mb-1">${lesson.chapter}</div>
+                    <h3 class="font-display font-bold text-lg mb-2">${lesson.title}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-4">${lesson.summary}</p>
+                  </div>
+                  <div>
+                    <div class="text-[11px] font-bold text-slate-400 mb-3">🎯 ${levelTag} • ${lesson.pages.length} Pages</div>
+                    <button onclick="openLesson('${lesson.id}')" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm clay-pill">
+                      Start Learning 📖
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openLesson(id) {
+      schoolState.activeLessonId = id;
+      schoolState.activePageIdx = 0;
+      renderActiveView();
+    }
+
+    function completeLesson(id) {
+      if (!state.progress.lessonsCompleted.includes(id)) {
+        state.progress.lessonsCompleted.push(id);
+        addXP(30, 'Lesson Completed!');
+      } else {
+        showToast('Great job reviewing this lesson!', 'indigo');
+      }
+      schoolState.activeLessonId = null;
+      renderActiveView();
+    }
+
+    function checkLessonQuiz(chosen, correct, exp) {
+      const box = document.getElementById('lesson-quiz-feedback');
+      if (chosen === correct) {
+        box.className = 'mt-3 p-3 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 text-xs font-bold';
+        box.textContent = '🎉 Spot on! ' + exp;
+        addXP(10, 'Quick Check Correct');
+      } else {
+        box.className = 'mt-3 p-3 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-xs font-bold';
+        box.textContent = '💡 Almost! Hint: ' + exp;
+      }
+    }
+
+    // =========================================================================
+    // 10. AI SMART TUTOR (POWERED BY GEMINI API + GUIDED LEARNING)
+    // =========================================================================
+    let tutorMessages = [
+      {
+        role: 'ai',
+        text: `Hi ${state.profile.name}! 🤖✨ I'm Sparky, your friendly AI Study Buddy for Class ${state.profile.studentClass}! Ask me to explain any Science or Math concept step-by-step, translate between English, മലയാളം, and العربية, or give you a fun practice riddle!`
+      }
+    ];
+    let tutorLoading = false;
+
+    function renderTutorView(container) {
+      if (!state.parentSettings.aiTutorEnabled) {
+        container.innerHTML = `
+          <div class="clay-card p-10 text-center max-w-lg mx-auto">
+            <div class="text-5xl mb-3">🛡️</div>
+            <h2 class="font-display text-2xl font-bold mb-2">AI Tutor Paused by Parent</h2>
+            <p class="text-sm text-slate-500">Ask your parent or guardian to enable AI Smart Tutor in the Parent Dashboard.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <!-- Mascot & Quick Prompts -->
+          <div class="clay-card p-5 flex flex-col justify-between space-y-4">
+            <div class="text-center">
+              <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 text-white text-5xl flex items-center justify-center shadow-lg animate-float mb-3">
+                🤖
+              </div>
+              <h3 class="font-display font-bold text-xl">Sparky AI Tutor</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Tailored for Class ${state.profile.studentClass} (Age ${state.profile.age})</p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold uppercase text-slate-400">Try a Quick Prompt:</div>
+              ${[
+                'Explain photosynthesis like a story 🌱',
+                'Help me solve 3/4 + 1/4 step by step ➗',
+                'Translate "Knowledge is light" to Malayalam & Arabic 🌍',
+                'Give me a Class ' + state.profile.studentClass + ' science riddle! 🧩'
+              ].map(prompt => `
+                <button onclick="sendTutorPrompt(\`${prompt}\`)" class="w-full text-left p-3 rounded-2xl bg-indigo-50 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-slate-700 text-xs font-bold transition">
+                  ${prompt}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="clay-inset p-3 text-[11px] text-slate-500 dark:text-slate-400">
+              🛡️ Safe Kid-Friendly Mode: Sparky guides you with hints so you truly understand!
+            </div>
+          </div>
+
+          <!-- Chat Workspace -->
+          <div class="lg:col-span-3 clay-card p-4 sm:p-6 flex flex-col h-[72vh] min-h-[480px]">
+            <div id="tutor-chat-box" class="flex-1 overflow-y-auto space-y-4 pr-2 mb-4">
+              ${tutorMessages.map((m, idx) => `
+                <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[85%] rounded-3xl p-4 ${
+                    m.role === 'user'
+                      ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-br-md'
+                      : 'clay-inset bg-slate-50 dark:bg-slate-800/90 rounded-bl-md'
+                  }">
+                    <div class="text-sm sm:text-base whitespace-pre-line leading-relaxed">${escapeHtml(m.text)}</div>
+                    ${m.role === 'ai' ? `
+                      <button onclick="speakText(tutorMessages[${idx}].text, '${state.lang}')" class="mt-2 inline-flex items-center gap-1.5 text-xs font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline">
+                        🔊 Listen Aloud
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+              ${tutorLoading ? `
+                <div class="flex justify-start">
+                  <div class="clay-inset px-5 py-3 rounded-3xl text-sm font-bold text-indigo-600 dark:text-indigo-300 animate-pulse">
+                    🤖 Sparky is thinking of a helpful explanation...
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <form onsubmit="handleTutorSubmit(event)" class="flex gap-2">
+              <input type="text" id="tutor-input" placeholder="Ask a question in English, മലയാളം, or العربية..."
+                class="flex-1 px-4 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 outline-none font-bold text-sm" />
+              <button type="submit" ${tutorLoading ? 'disabled' : ''} class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-pink-500 text-white font-display font-bold text-sm clay-pill disabled:opacity-50">
+                Send 🚀
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      const chatBox = document.getElementById('tutor-chat-box');
+      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function handleTutorSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('tutor-input');
+      const text = input.value.trim();
+      if (!text || tutorLoading) return;
+      input.value = '';
+      sendTutorPrompt(text);
+    }
+
+    async function sendTutorPrompt(userText) {
+      tutorMessages.push({ role: 'user', text: userText });
+      tutorLoading = true;
+      renderActiveView();
+
+      const systemPrompt = `You are Sparky, a warm, encouraging, child-safe AI Tutor in KIDZ WORLD AI.
+The student is ${state.profile.name}, Age ${state.profile.age}, studying in Class ${state.profile.studentClass} (${state.profile.board} syllabus).
+Preferred UI language: ${state.lang} (en=English, ml=Malayalam, ar=Arabic).
+Rules:
+1. Use simple, friendly, encouraging language suited to Class ${state.profile.studentClass}.
+2. For math or homework questions, explain step-by-step and guide the child with hints rather than dumping bare answers.
+3. If the user writes in Malayalam or Arabic, or asks for translations, reply clearly in those scripts as well.
+4. Keep responses concise (under 180 words), structured with bullet points or emojis, and strictly kid-safe.`;
+
+      try {
+        const reply = await callGeminiWithBackoff(userText, systemPrompt);
+        tutorMessages.push({ role: 'ai', text: reply });
+        addXP(5, 'Asked AI Tutor');
+      } catch (err) {
+        tutorMessages.push({
+          role: 'ai',
+          text: generateOfflineFallbackTutor(userText)
+        });
+      } finally {
+        tutorLoading = false;
+        renderActiveView();
+      }
+    }
+
+    async function callGeminiWithBackoff(userQuery, systemInstructionText) {
+      const apiKey = ""; // Runtime-provided in Canvas
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemInstructionText }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error('API status ' + response.status);
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+          throw new Error('Empty candidate');
+        } catch (e) {
+          if (attempt === delays.length) throw e;
+          await new Promise(res => setTimeout(res, delays[attempt]));
+        }
+      }
+    }
+
+    function generateOfflineFallbackTutor(q) {
+      const lower = q.toLowerCase();
+      if (lower.includes('fraction') || lower.includes('3/4')) {
+        return `Great question, ${state.profile.name}! ➗\n\nWhen adding fractions with the SAME bottom number (denominator), like 3/4 + 1/4:\n• Step 1: Keep the bottom number (4) the same.\n• Step 2: Add the top numbers: 3 + 1 = 4.\n• Step 3: 4/4 equals 1 whole!\n\nTry this: What is 2/5 + 1/5? 🌟`;
+      }
+      if (lower.includes('translate') || lower.includes('malayalam') || lower.includes('arabic')) {
+        return `Here is your trilingual translation! 🌍✨\n\n• English: "Knowledge is light."\n• മലയാളം (Malayalam): "അറിവ് വെളിച്ചമാണ്." (Arivu velichamaanu.)\n• العربية (Arabic): "العلم نور." (Al-'ilmu noor.)\n\nKeep exploring languages! 🚀`;
+      }
+      return `Awesome curiosity, ${state.profile.name}! 🌟\n\nLet's break "${q}" down together:\n1. Think about what you already know from Class ${state.profile.studentClass}.\n2. Look for key clues in the question.\n3. Try testing a small example first!\n\nTell me what you think the first step is, and we'll solve it together! 🤖💡`;
+    }
+
+    // =========================================================================
+    // 11. SPORTS LEARNING WORLD
+    // =========================================================================
+    let selectedSportId = null;
+
+    function renderSportsView(container) {
+      if (selectedSportId) {
+        const s = SPORTS_DB.find(x => x.id === selectedSportId);
+        container.innerHTML = `
+          <div class="space-y-6">
+            <button onclick="selectedSportId=null; renderActiveView();" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 font-bold text-sm shadow-xs">
+              ← All Sports
+            </button>
+            <div class="clay-card p-6 sm:p-8">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-700">
+                <div class="flex items-center gap-4">
+                  <div class="w-20 h-20 rounded-3xl bg-gradient-to-br ${s.color} text-white text-5xl flex items-center justify-center shadow-lg">${s.icon}</div>
+                  <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">${s.category}</span>
+                    <h2 class="font-display text-3xl font-bold">${s.name}</h2>
+                  </div>
+                </div>
+                <button onclick="speakText(\`${s.name}. ${s.intro}. Safety tip: ${s.safety}\`)" class="px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-900 font-bold text-xs clay-pill">
+                  🔊 Listen Guide
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div class="clay-inset p-5">
+                  <h4 class="font-display font-bold text-lg mb-2">📖 Introduction & History</h4>
+                  <p class="text-sm mb-2">${s.intro}</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400"><strong>History:</strong> ${s.history}</p>
+                </div>
+                <div class="clay-inset p-5">
+                  <h4 class="font-display font-bold text-lg mb-2">📋 Key Rules</h4>
+                  <ul class="list-disc pl-5 text-sm space-y-1">
+                    ${s.rules.map(r => `<li>${r}</li>`).join('')}
+                  </ul>
+                </div>
+                <div class="clay-inset p-5">
+                  <h4 class="font-display font-bold text-lg mb-2">⚡ Basic Skills & Equipment</h4>
+                  <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">Beginner Skills:</p>
+                  <ul class="list-disc pl-5 text-sm mb-3">
+                    ${s.skills.map(sk => `<li>${sk}</li>`).join('')}
+                  </ul>
+                  <p class="text-xs"><strong>Equipment:</strong> ${s.equipment}</p>
+                </div>
+                <div class="clay-inset p-5">
+                  <h4 class="font-display font-bold text-lg mb-2">🏅 Benefits & Legends</h4>
+                  <p class="text-sm mb-2">${s.benefits}</p>
+                  <p class="text-xs text-emerald-700 dark:text-emerald-300"><strong>Famous Players:</strong> ${s.players}</p>
+                </div>
+              </div>
+
+              <div class="mt-6 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 flex items-start gap-3">
+                <span class="text-2xl">🦺</span>
+                <div>
+                  <div class="font-display font-bold text-sm text-rose-700 dark:text-rose-300">Safe Training Guidance</div>
+                  <p class="text-xs sm:text-sm">${s.safety}</p>
+                </div>
+              </div>
+
+              <!-- Mini Sport Quiz -->
+              <div class="mt-6 clay-inset p-5">
+                <h4 class="font-display font-bold text-base mb-2">🎯 Quick Sports Trivia: ${s.quiz.q}</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  ${s.quiz.opts.map((o, i) => `
+                    <button onclick="checkSportQuiz(${i}, ${s.quiz.a})" class="py-2.5 px-3 rounded-xl bg-white dark:bg-slate-800 font-bold text-sm hover:bg-emerald-500 hover:text-white transition shadow-xs">
+                      ${o}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="clay-card p-6">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">⚽ Sports & Active Play World</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Discover rules, history, legends, and safe beginner tips for outdoor & indoor sports!</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${SPORTS_DB.map(s => `
+              <div onclick="selectedSportId='${s.id}'; renderActiveView();" class="clay-card clay-card-hover p-5 cursor-pointer flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${s.color} text-white text-3xl flex items-center justify-center shadow">${s.icon}</div>
+                    <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold">${s.category}</span>
+                  </div>
+                  <h3 class="font-display font-bold text-xl mb-1">${s.name}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-4">${s.intro}</p>
+                </div>
+                <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">Explore Rules & Skills ➔</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function checkSportQuiz(idx, ans) {
+      if (idx === ans) addXP(15, 'Sports Champion Answer!');
+      else showToast('Good try! Give another option a shot!', 'amber');
+    }
+
+    // =========================================================================
+    // 12. HEALTH & NUTRITION WORLD
+    // =========================================================================
+    let selectedFoodCat = 'All';
+
+    function renderHealthView(container) {
+      const cats = ['All', 'Fruits', 'Vegetables', 'Grains', 'Pulses', 'Dairy', 'Nuts & Seeds', 'Traditional Healthy Food'];
+      const filtered = selectedFoodCat === 'All' ? FOODS_DB : FOODS_DB.filter(f => f.category === selectedFoodCat);
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="clay-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold">🥗 Kids Health & Nutrition World</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Learn how wholesome foods, hydration, sleep, and hygiene power your growing body and brain!</p>
+            </div>
+            <!-- Interactive Water Tracker -->
+            <div class="clay-inset p-4 flex items-center gap-4">
+              <div>
+                <div class="text-xs font-extrabold uppercase text-sky-600 dark:text-sky-400">💧 Daily Water Tracker</div>
+                <div class="font-display font-bold text-xl">${state.progress.waterGlasses} / 8 Glasses</div>
+              </div>
+              <button onclick="drinkWater()" class="px-4 py-2.5 rounded-2xl bg-sky-500 text-white font-bold text-xs clay-pill">
+                +1 Glass 🥤
+              </button>
+            </div>
+          </div>
+
+          <!-- Daily Healthy Habits Banner -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            ${[
+              { icon: '🧼', title: 'Handwashing', desc: 'Wash with soap for 20s before meals & after play.' },
+              { icon: '🦷', title: 'Dental Care', desc: 'Brush morning & night for 2 full minutes.' },
+              { icon: '😴', title: '9–11 Hrs Sleep', desc: 'Deep sleep helps memory & growth hormones.' },
+              { icon: '🍽️', title: 'Rainbow Plate', desc: 'Fill half your plate with colorful veggies & fruits.' }
+            ].map(h => `
+              <div class="clay-card p-4">
+                <div class="text-3xl mb-1.5">${h.icon}</div>
+                <h4 class="font-display font-bold text-sm">${h.title}</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${h.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Category Filter -->
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            ${cats.map(c => `
+              <button onclick="selectedFoodCat='${c}'; renderActiveView();"
+                class="px-4 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition ${
+                  selectedFoodCat === c ? 'bg-emerald-600 text-white shadow' : 'clay-card'
+                }">${c}</button>
+            `).join('')}
+          </div>
+
+          <!-- Food Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${filtered.map(food => `
+              <div class="clay-card p-5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-5xl">${food.icon}</span>
+                    <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold">${food.category}</span>
+                  </div>
+                  <h3 class="font-display font-bold text-xl mb-1">${food.name}</h3>
+                  <div class="text-xs font-bold text-slate-400 mb-2">Energy: ${food.calories}</div>
+                  <p class="text-sm mb-3">${food.benefits}</p>
+                  <div class="flex flex-wrap gap-1.5 mb-3">
+                    ${food.nutrients.map(n => `<span class="px-2.5 py-1 rounded-lg bg-amber-100/80 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-[11px] font-bold">${n}</span>`).join('')}
+                  </div>
+                  <div class="clay-inset p-3 text-xs text-slate-600 dark:text-slate-300 mb-4">
+                    <strong>Fun Fact:</strong> ${food.fact}
+                  </div>
+                </div>
+                <div>
+                  <div class="text-xs font-extrabold mb-2">❓ ${food.quiz.q}</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    ${food.quiz.opts.map((o, idx) => `
+                      <button onclick="checkSportQuiz(${idx}, ${food.quiz.a})" class="py-2 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500 hover:text-white text-xs font-bold transition">
+                        ${o}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="text-center text-xs text-slate-400 py-2">
+            🩺 Wellness Note: Always enjoy balanced, natural meals with family guidance and consult a healthcare professional for personal dietary advice.
+          </div>
+        </div>
+      `;
+    }
+
+    function drinkWater() {
+      if (state.progress.waterGlasses < 12) {
+        state.progress.waterGlasses += 1;
+        addXP(5, 'Hydration Boost 💧');
+        renderActiveView();
+      }
+    }
+
+    // =========================================================================
+    // 13. ABC & MULTILINGUAL LANGUAGE LEARNING (EN, ML, AR + TRACING CANVAS)
+    // =========================================================================
+    let langLabState = {
+      script: 'en', // 'en' | 'ml' | 'ar'
+      letterIdx: 0
+    };
+
+    function renderLanguagesView(container) {
+      const list = LANGUAGES_DATA[langLabState.script];
+      const current = list[langLabState.letterIdx] || list[0];
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="clay-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold">🔤 Multilingual ABC & Alphabet Lab</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Listen to native pronunciation, explore phonics & Harakat, and trace letters on the board!</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="langLabState.script='en'; langLabState.letterIdx=0; renderActiveView();"
+                class="px-4 py-2.5 rounded-2xl text-xs font-extrabold ${langLabState.script === 'en' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-800'}">
+                English A–Z
+              </button>
+              <button onclick="langLabState.script='ml'; langLabState.letterIdx=0; renderActiveView();"
+                class="px-4 py-2.5 rounded-2xl text-xs font-extrabold ${langLabState.script === 'ml' ? 'bg-emerald-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-800'}">
+                മലയാളം അക്ഷരമാല
+              </button>
+              <button onclick="langLabState.script='ar'; langLabState.letterIdx=0; renderActiveView();"
+                class="px-4 py-2.5 rounded-2xl text-xs font-extrabold ${langLabState.script === 'ar' ? 'bg-amber-500 text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-800'}">
+                العربية أ - ي
+              </button>
+            </div>
+          </div>
+
+          <!-- Letter Selector Strip -->
+          <div class="flex gap-2 overflow-x-auto pb-2">
+            ${list.map((item, idx) => `
+              <button onclick="langLabState.letterIdx=${idx}; renderActiveView();"
+                class="min-w-[54px] h-14 px-3 rounded-2xl font-display font-bold text-xl flex items-center justify-center transition ${
+                  langLabState.letterIdx === idx
+                    ? 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white scale-105 shadow-md'
+                    : 'clay-card hover:scale-105'
+                }">
+                ${item.char}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Active Letter Spotlight + Tracing Pad -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="clay-card p-6 sm:p-8 flex flex-col justify-between text-center">
+              <div>
+                ${current.type ? `<span class="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">${current.type}</span>` : ''}
+                <div class="font-display font-bold text-7xl sm:text-8xl my-4 bg-gradient-to-r from-indigo-600 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+                  ${current.char}
+                </div>
+                <div class="text-5xl mb-2">${current.emoji}</div>
+                <div class="font-display font-bold text-2xl mb-1">${current.word}</div>
+                <div class="text-sm font-bold text-indigo-600 dark:text-indigo-400 mb-4">${current.sound}</div>
+                <div class="clay-inset p-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-5">
+                  💡 ${current.tip}
+                </div>
+              </div>
+              <div class="flex justify-center gap-3">
+                <button onclick="speakText(\`${current.word.split('(')[0]}\`, '${langLabState.script}')"
+                  class="px-6 py-3.5 rounded-2xl bg-amber-400 text-slate-900 font-display font-bold text-sm clay-pill">
+                  🔊 Pronounce & Repeat
+                </button>
+                <button onclick="addXP(10, 'Letter Practiced!')"
+                  class="px-5 py-3.5 rounded-2xl bg-emerald-500 text-white font-display font-bold text-sm clay-pill">
+                  ⭐ Mark Learned
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Letter Tracing Canvas -->
+            <div class="clay-card p-6 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-bold text-lg">✍️ Trace the Letter "${current.char}"</h3>
+                <button onclick="initTracingCanvas('${current.char}')" class="px-3 py-1.5 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-300 text-xs font-bold">
+                  Clear Pad
+                </button>
+              </div>
+              <div class="relative flex-1 min-h-[260px] rounded-3xl overflow-hidden clay-inset bg-white dark:bg-slate-900">
+                <canvas id="tracing-canvas" class="w-full h-full touch-none cursor-crosshair"></canvas>
+              </div>
+              <p class="text-xs text-slate-400 mt-2 text-center">Use your finger or mouse to trace over the dotted guide!</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => initTracingCanvas(current.char), 30);
+    }
+
+    function initTracingCanvas(guideChar) {
+      const canvas = document.getElementById('tracing-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 400;
+      canvas.height = rect.height || 260;
+      const ctx = canvas.getContext('2d');
+
+      // Draw faint guide character
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.font = 'bold 140px Fredoka, "Noto Sans Malayalam", "Noto Sans Arabic", sans-serif';
+      ctx.fillStyle = state.theme === 'dark' ? 'rgba(148, 163, 184, 0.16)' : 'rgba(99, 102, 241, 0.14)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(guideChar, canvas.width / 2, canvas.height / 2);
+      ctx.restore();
+
+      let drawing = false;
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#6366f1';
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      const start = (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      const move = (e) => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+      const end = () => { drawing = false; };
+
+      canvas.onmousedown = start;
+      canvas.onmousemove = move;
+      canvas.onmouseup = end;
+      canvas.ontouchstart = start;
+      canvas.ontouchmove = move;
+      canvas.ontouchend = end;
+    }
+
+    // =========================================================================
+    // 14. QUIZ CENTER (MULTI-CATEGORY, INSTANT FEEDBACK, SCORE TRACKING)
+    // =========================================================================
+    let quizState = {
+      category: 'All',
+      currentIdx: 0,
+      score: 0,
+      answered: null,
+      finished: false
+    };
+
+    function renderQuizzesView(container) {
+      const allQuizzes = [...QUIZZES_DB, ...state.customContent.quizzes];
+      const categories = ['All', 'Math', 'Science', 'English', 'Malayalam', 'Arabic', 'GK', 'Sports', 'Nutrition', 'Logic'];
+      const pool = quizState.category === 'All' ? allQuizzes : allQuizzes.filter(q => q.cat === quizState.category);
+
+      if (quizState.finished || pool.length === 0) {
+        const pct = pool.length ? Math.round((quizState.score / pool.length) * 100) : 0;
+        container.innerHTML = `
+          <div class="clay-card p-8 text-center max-w-xl mx-auto">
+            <div class="text-6xl mb-3 animate-float">🏆</div>
+            <h2 class="font-display text-3xl font-bold mb-2">Quiz Round Complete!</h2>
+            <p class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-4">You scored ${quizState.score} out of ${pool.length} (${pct}%)</p>
+            <button onclick="quizState.currentIdx=0; quizState.score=0; quizState.answered=null; quizState.finished=false; renderActiveView();"
+              class="px-6 py-3.5 rounded-2xl bg-indigo-600 text-white font-display font-bold clay-pill">
+              Play Again 🔄
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const q = pool[quizState.currentIdx % pool.length];
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="clay-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold">🏆 Interactive Quiz Center</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Test your brain across Math, Science, Languages, Sports, Nutrition & Logic!</p>
+            </div>
+            <div class="px-4 py-2 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 font-display font-bold">
+              Score: ${quizState.score} / ${pool.length}
+            </div>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            ${categories.map(c => `
+              <button onclick="quizState.category='${c}'; quizState.currentIdx=0; quizState.score=0; quizState.answered=null; quizState.finished=false; renderActiveView();"
+                class="px-4 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition ${
+                  quizState.category === c ? 'bg-orange-500 text-white shadow' : 'clay-card'
+                }">${c}</button>
+            `).join('')}
+          </div>
+
+          <div class="clay-card p-6 sm:p-8 max-w-3xl mx-auto">
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">
+                ${q.cat} • Question ${quizState.currentIdx + 1} of ${pool.length}
+              </span>
+              <button onclick="speakText(\`${q.q}\`)" class="text-xs font-bold text-indigo-600 dark:text-indigo-400">🔊 Read Question</button>
+            </div>
+
+            <h3 class="font-display text-xl sm:text-2xl font-bold mb-6">${q.q}</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${q.opts.map((opt, idx) => {
+                let btnStyle = 'bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-slate-700';
+                if (quizState.answered !== null) {
+                  if (idx === q.ans) btnStyle = 'bg-emerald-500 text-white shadow-md';
+                  else if (idx === quizState.answered) btnStyle = 'bg-rose-500 text-white';
+                }
+                return `
+                  <button ${quizState.answered !== null ? 'disabled' : ''} onclick="submitQuizAnswer(${idx}, ${q.ans}, ${pool.length})"
+                    class="p-4 rounded-2xl text-left font-bold text-sm sm:text-base transition ${btnStyle}">
+                    <span class="inline-block w-7 h-7 rounded-lg bg-black/10 text-center leading-7 mr-2">${String.fromCharCode(65 + idx)}</span>
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${quizState.answered !== null ? `
+              <div class="mt-6 clay-inset p-4 bg-indigo-50/70 dark:bg-slate-800">
+                <div class="font-display font-bold text-sm mb-1">${quizState.answered === q.ans ? '🎉 Brilliant!' : '💡 Good Try!'}</div>
+                <p class="text-xs sm:text-sm">${q.exp}</p>
+                <button onclick="nextQuizQuestion(${pool.length})" class="mt-4 px-6 py-3 rounded-2xl bg-indigo-600 text-white font-display font-bold text-sm clay-pill">
+                  Next Question →
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function submitQuizAnswer(idx, correct, total) {
+      quizState.answered = idx;
+      if (idx === correct) {
+        quizState.score += 1;
+        addXP(15, 'Quiz Answer Correct!');
+      }
+      renderActiveView();
+    }
+
+    function nextQuizQuestion(total) {
+      quizState.answered = null;
+      if (quizState.currentIdx + 1 >= total) {
+        quizState.finished = true;
+        state.progress.quizzesTaken += 1;
+        const pct = Math.round((quizState.score / total) * 100);
+        if (pct > state.progress.quizHighScore) state.progress.quizHighScore = pct;
+        saveState();
+      } else {
+        quizState.currentIdx += 1;
+      }
+      renderActiveView();
+    }
+
+    // =========================================================================
+    // 15. EDUCATIONAL GAMES WORLD (4 DISTINCT INTERACTIVE PLAYABLE GAMES)
+    // =========================================================================
+    let activeGame = 'math-rocket';
+    let mathGame = { a: 7, b: 8, op: '+', ans: 15, score: 0, streak: 0 };
+    let memoryGame = { cards: [], flipped: [], matched: [], moves: 0 };
+    let wordGame = { target: 'PLANET', emoji: '🪐', scrambled: ['P','L','A','N','E','T'], guess: '', score: 0 };
+    let shapeGame = { target: 'Hexagon (6 Sides)', opts: ['Triangle (3 Sides)', 'Square (4 Sides)', 'Hexagon (6 Sides)', 'Circle (0 Corners)'], score: 0 };
+
+    function initGamesData() {
+      const pairs = ['🦁', '🚀', '🍎', '⚽', '🦉', '🌈'];
+      const deck = [...pairs, ...pairs].sort(() => Math.random() - 0.5);
+      memoryGame = { cards: deck, flipped: [], matched: [], moves: 0 };
+      nextMathRound();
+      nextWordRound();
+    }
+
+    function nextMathRound() {
+      const max = state.profile.studentClass <= 3 ? 12 : state.profile.studentClass <= 6 ? 25 : 50;
+      const a = Math.floor(Math.random() * max) + 2;
+      const b = Math.floor(Math.random() * max) + 2;
+      const ops = state.profile.studentClass >= 4 ? ['+', '-', '×'] : ['+', '-'];
+      const op = ops[Math.floor(Math.random() * ops.length)];
+      let ans = a + b;
+      if (op === '-') ans = Math.max(a, b) - Math.min(a, b);
+      if (op === '×') ans = (a % 12 + 2) * (b % 12 + 2);
+      mathGame.a = op === '-' ? Math.max(a, b) : (op === '×' ? (a % 12 + 2) : a);
+      mathGame.b = op === '-' ? Math.min(a, b) : (op === '×' ? (b % 12 + 2) : b);
+      mathGame.op = op;
+      mathGame.ans = ans;
+    }
+
+    function nextWordRound() {
+      const words = [
+        { w: 'ROCKET', e: '🚀' }, { w: 'MANGO', e: '🥭' }, { w: 'TIGER', e: '🐯' },
+        { w: 'OCEAN', e: '🌊' }, { w: 'ROBOT', e: '🤖' }, { w: 'GALAXY', e: '🌌' }
+      ];
+      const pick = words[Math.floor(Math.random() * words.length)];
+      wordGame.target = pick.w;
+      wordGame.emoji = pick.e;
+      wordGame.scrambled = pick.w.split('').sort(() => Math.random() - 0.5);
+      wordGame.guess = '';
+    }
+
+    function renderGamesView(container) {
+      if (memoryGame.cards.length === 0) initGamesData();
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="clay-card p-6">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">🎮 Educational Games World</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Play fun, brain-boosting mini-games that adapt to Class ${state.profile.studentClass}!</p>
+
+            <div class="flex flex-wrap gap-2.5 mt-4">
+              ${[
+                { id: 'math-rocket', label: '🚀 Math Rocket Fuel' },
+                { id: 'memory-flip', label: '🃏 Memory Safari Flip' },
+                { id: 'word-builder', label: '🔤 Spelling Unscrambler' },
+                { id: 'shape-explorer', label: '🔷 Geometry & Shapes' }
+              ].map(g => `
+                <button onclick="activeGame='${g.id}'; renderActiveView();"
+                  class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold transition ${
+                    activeGame === g.id ? 'bg-pink-500 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800'
+                  }">${g.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${renderSelectedGame()}
+        </div>
+      `;
+    }
+
+    function renderSelectedGame() {
+      if (activeGame === 'math-rocket') {
+        const choices = [mathGame.ans, mathGame.ans + 2, Math.max(1, mathGame.ans - 3), mathGame.ans + 5].sort(() => Math.random() - 0.5);
+        return `
+          <div class="clay-card p-6 sm:p-8 max-w-2xl mx-auto text-center">
+            <div class="flex justify-between items-center mb-4">
+              <span class="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Fuel Score: ${mathGame.score}</span>
+              <span class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-xs font-bold">🔥 Streak: ${mathGame.streak}</span>
+            </div>
+            <div class="text-6xl mb-3 animate-float">🚀</div>
+            <p class="text-xs font-bold text-slate-400 uppercase mb-2">Solve to Launch the Rocket!</p>
+            <div class="font-display font-bold text-4xl sm:text-5xl my-4">${mathGame.a} ${mathGame.op} ${mathGame.b} = ?</div>
+            <div class="grid grid-cols-2 gap-3 mt-6">
+              ${choices.map(c => `
+                <button onclick="answerMathRocket(${c})" class="py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-2xl clay-pill">
+                  ${c}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (activeGame === 'memory-flip') {
+        return `
+          <div class="clay-card p-6 sm:p-8 max-w-2xl mx-auto text-center">
+            <div class="flex justify-between items-center mb-4">
+              <span class="font-display font-bold">🃏 Match All Animal & Space Pairs!</span>
+              <button onclick="initGamesData(); renderActiveView();" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Reset Board</button>
+            </div>
+            <div class="grid grid-cols-4 gap-3 max-w-md mx-auto">
+              ${memoryGame.cards.map((icon, idx) => {
+                const isOpen = memoryGame.flipped.includes(idx) || memoryGame.matched.includes(idx);
+                return `
+                  <button onclick="flipMemoryCard(${idx})"
+                    class="h-20 sm:h-24 rounded-2xl text-3xl sm:text-4xl font-bold flex items-center justify-center transition transform ${
+                      isOpen ? 'bg-amber-100 dark:bg-amber-900/50 scale-100' : 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white hover:scale-105'
+                    }">
+                    ${isOpen ? icon : '❓'}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (activeGame === 'word-builder') {
+        return `
+          <div class="clay-card p-6 sm:p-8 max-w-2xl mx-auto text-center">
+            <div class="text-6xl mb-2">${wordGame.emoji}</div>
+            <h3 class="font-display font-bold text-xl mb-1">Unscramble the Secret Word!</h3>
+            <p class="text-xs text-slate-400 mb-4">Tap the letters in the right order</p>
+
+            <div class="clay-inset py-4 px-6 mb-5 font-display font-bold text-3xl tracking-widest min-h-[64px]">
+              ${wordGame.guess || '_ '.repeat(wordGame.target.length)}
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2.5 mb-5">
+              ${wordGame.scrambled.map((ch, idx) => `
+                <button onclick="pickWordLetter('${ch}')" class="w-14 h-14 rounded-2xl bg-amber-400 text-slate-900 font-display font-bold text-2xl clay-pill">
+                  ${ch}
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex justify-center gap-3">
+              <button onclick="wordGame.guess=''; renderActiveView();" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Clear</button>
+              <button onclick="nextWordRound(); renderActiveView();" class="px-4 py-2.5 rounded-xl bg-indigo-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 text-xs font-bold">Skip Word</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="clay-card p-6 sm:p-8 max-w-2xl mx-auto text-center">
+          <div class="text-6xl mb-3">⬡</div>
+          <h3 class="font-display font-bold text-2xl mb-2">Geometry Shape Detective</h3>
+          <p class="text-sm text-slate-500 mb-4">A honeycomb cell in a beehive has 6 equal sides. Which shape is it?</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${shapeGame.opts.map(o => `
+              <button onclick="if('${o}'==='${shapeGame.target}'){ addXP(15, 'Geometry Master!'); } else { showToast('Count the 6 sides of a honeycomb!', 'amber'); }"
+                class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500 hover:text-white font-bold text-sm transition">
+                ${o}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function answerMathRocket(val) {
+      if (val === mathGame.ans) {
+        mathGame.score += 10;
+        mathGame.streak += 1;
+        state.progress.gamesPlayed += 1;
+        addXP(10, 'Rocket Boost!');
+        nextMathRound();
+      } else {
+        mathGame.streak = 0;
+        showToast('Oops! Check the numbers and launch again!', 'rose');
+      }
+      renderActiveView();
+    }
+
+    function flipMemoryCard(idx) {
+      if (memoryGame.flipped.length >= 2 || memoryGame.flipped.includes(idx) || memoryGame.matched.includes(idx)) return;
+      memoryGame.flipped.push(idx);
+      renderActiveView();
+      if (memoryGame.flipped.length === 2) {
+        const [a, b] = memoryGame.flipped;
+        if (memoryGame.cards[a] === memoryGame.cards[b]) {
+          memoryGame.matched.push(a, b);
+          memoryGame.flipped = [];
+          addXP(10, 'Pair Matched!');
+          if (memoryGame.matched.length === memoryGame.cards.length) {
+            state.progress.gamesPlayed += 1;
+            addXP(25, 'Memory Safari Cleared!');
+          }
+          renderActiveView();
+        } else {
+          setTimeout(() => {
+            memoryGame.flipped = [];
+            renderActiveView();
+          }, 700);
+        }
+      }
+    }
+
+    function pickWordLetter(ch) {
+      if (wordGame.guess.length >= wordGame.target.length) return;
+      wordGame.guess += ch;
+      if (wordGame.guess === wordGame.target) {
+        state.progress.gamesPlayed += 1;
+        addXP(20, `Spelled ${wordGame.target}!`);
+        setTimeout(() => { nextWordRound(); renderActiveView(); }, 700);
+      }
+      renderActiveView();
+    }
+
+    // =========================================================================
+    // 16. STORY LIBRARY (ENGLISH, MALAYALAM, ARABIC + TTS + MORAL + QUIZ)
+    // =========================================================================
+    let storyState = {
+      langFilter: 'all',
+      activeStoryId: null
+    };
+
+    function renderStoriesView(container) {
+      if (storyState.activeStoryId) {
+        const st = STORIES_DB.find(s => s.id === storyState.activeStoryId);
+        container.innerHTML = `
+          <div class="space-y-6 max-w-3xl mx-auto">
+            <div class="flex items-center justify-between">
+              <button onclick="storyState.activeStoryId=null; renderActiveView();" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 font-bold text-sm shadow-xs">
+                ← Back to Library
+              </button>
+              <button onclick="speakText(\`${st.title}. ${st.pages.join(' ')}. Moral: ${st.moral}\`, '${st.lang}')"
+                class="px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-900 font-bold text-xs clay-pill">
+                🔊 Narrate Full Story
+              </button>
+            </div>
+
+            <div class="clay-card p-6 sm:p-8">
+              <div class="text-center mb-6">
+                <div class="text-6xl mb-3">${st.cover}</div>
+                <span class="px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-xs font-extrabold">${st.category}</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold mt-2">${st.title}</h2>
+              </div>
+
+              <div class="space-y-4 text-base sm:text-lg leading-relaxed" dir="${st.lang === 'ar' ? 'rtl' : 'ltr'}">
+                ${st.pages.map(p => `<p class="clay-inset p-4">${p}</p>`).join('')}
+              </div>
+
+              <div class="mt-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border-l-4 border-amber-400" dir="${st.lang === 'ar' ? 'rtl' : 'ltr'}">
+                <div class="text-xs font-extrabold uppercase text-amber-700 dark:text-amber-300">🌟 Moral of the Story</div>
+                <p class="font-bold text-sm sm:text-base mt-1">${st.moral}</p>
+              </div>
+
+              <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="clay-inset p-4">
+                  <div class="text-xs font-extrabold uppercase text-indigo-500 mb-2">📚 New Vocabulary</div>
+                  ${st.vocab.map(v => `<div class="text-xs mb-1"><strong>${v.word}:</strong> ${v.meaning}</div>`).join('')}
+                </div>
+                <div class="clay-inset p-4">
+                  <div class="text-xs font-extrabold uppercase text-emerald-600 mb-2">❓ Story Check</div>
+                  <p class="text-xs font-bold mb-2">${st.question.q}</p>
+                  <div class="space-y-1.5">
+                    ${st.question.opts.map((o, i) => `
+                      <button onclick="finishStory('${st.id}', ${i === st.question.a})" class="w-full text-left px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold hover:bg-emerald-500 hover:text-white transition">
+                        ${o}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const list = storyState.langFilter === 'all' ? STORIES_DB : STORIES_DB.filter(s => s.lang === storyState.langFilter);
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="clay-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold">📖 Multilingual Story Library</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Read or listen to inspiring moral & science stories in English, മലയാളം, and العربية!</p>
+            </div>
+            <div class="flex gap-2">
+              ${[
+                { id: 'all', label: 'All Languages' },
+                { id: 'en', label: 'English' },
+                { id: 'ml', label: 'മലയാളം' },
+                { id: 'ar', label: 'العربية' }
+              ].map(tab => `
+                <button onclick="storyState.langFilter='${tab.id}'; renderActiveView();"
+                  class="px-3.5 py-2 rounded-2xl text-xs font-extrabold ${storyState.langFilter === tab.id ? 'bg-rose-500 text-white shadow' : 'bg-slate-100 dark:bg-slate-800'}">
+                  ${tab.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${list.map(st => `
+              <div onclick="storyState.activeStoryId='${st.id}'; renderActiveView();" class="clay-card clay-card-hover p-6 cursor-pointer flex items-center gap-5">
+                <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-rose-100 to-amber-100 dark:from-slate-800 dark:to-rose-950/50 flex items-center justify-center text-4xl shrink-0">
+                  ${st.cover}
+                </div>
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase text-rose-500">${st.category} • ${st.readTime}</span>
+                  <h3 class="font-display font-bold text-lg mt-0.5">${st.title}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-1">${st.pages[0]}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function finishStory(id, correct) {
+      if (correct) {
+        if (!state.progress.storiesRead.includes(id)) state.progress.storiesRead.push(id);
+        addXP(20, 'Story Comprehension Complete!');
+      } else {
+        showToast('Re-read the story page for a clue!', 'amber');
+      }
+    }
+
+    // =========================================================================
+    // 17. CREATIVE STUDIO (DRAWING CANVAS, STICKERS, GALLERY, MINI PIANO)
+    // =========================================================================
+    let studioBrushColor = '#6366f1';
+    let studioBrushSize = 8;
+
+    function renderStudioView(container) {
+      const colors = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#0ea5e9', '#ef4444', '#8b5cf6', '#1e293b', '#ffffff'];
+      const notes = [
+        { note: 'C4', freq: 261.63, label: 'Sa / Do' },
+        { note: 'D4', freq: 293.66, label: 'Ri / Re' },
+        { note: 'E4', freq: 329.63, label: 'Ga / Mi' },
+        { note: 'F4', freq: 349.23, label: 'Ma / Fa' },
+        { note: 'G4', freq: 392.00, label: 'Pa / Sol' },
+        { note: 'A4', freq: 440.00, label: 'Da / La' },
+        { note: 'B4', freq: 493.88, label: 'Ni / Ti' },
+        { note: 'C5', freq: 523.25, label: 'Sa+ / Do+' }
+      ];
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="clay-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold">🎨 Creative Art & Music Studio</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Paint colorful masterpieces, stamp fun stickers, save to your private gallery, and play musical notes!</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="clearStudioCanvas()" class="px-4 py-2.5 rounded-2xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-300 text-xs font-bold">Clear Canvas</button>
+              <button onclick="saveArtworkToGallery()" class="px-5 py-2.5 rounded-2xl bg-emerald-500 text-white text-xs font-bold clay-pill">💾 Save Artwork (+15 XP)</button>
+            </div>
+          </div>
+
+          <div class="clay-card p-5">
+            <!-- Toolbar -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <div class="flex items-center gap-2">
+                ${colors.map(c => `
+                  <button onclick="studioBrushColor='${c}'; renderActiveView();"
+                    style="background-color: ${c};"
+                    class="w-9 h-9 rounded-full border-2 ${studioBrushColor === c ? 'border-slate-900 dark:border-white scale-115 shadow' : 'border-slate-300'} transition"></button>
+                `).join('')}
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold">Brush:</span>
+                ${[4, 10, 20].map(sz => `
+                  <button onclick="studioBrushSize=${sz}; renderActiveView();"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold ${studioBrushSize === sz ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+                    ${sz === 4 ? 'Fine' : sz === 10 ? 'Medium' : 'Bold'}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold">Stamps:</span>
+                ${['🌟', '🌈', '🦋', '🚀', '🌻', '🐱'].map(st => `
+                  <button onclick="stampStudioSticker('${st}')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:scale-110 text-lg transition">${st}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Drawing Board -->
+            <div class="w-full h-[360px] sm:h-[420px] rounded-3xl overflow-hidden bg-white border-4 border-indigo-100 dark:border-slate-700 shadow-inner">
+              <canvas id="studio-canvas" class="w-full h-full touch-none cursor-crosshair"></canvas>
+            </div>
+          </div>
+
+          <!-- Musical Xylophone / Piano Pad -->
+          <div class="clay-card p-6">
+            <h3 class="font-display font-bold text-lg mb-3">🎹 Rainbow Music & Swara Playpad</h3>
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
+              ${notes.map((n, i) => {
+                const bgColors = ['bg-rose-500', 'bg-orange-500', 'bg-amber-400', 'bg-emerald-500', 'bg-teal-500', 'bg-sky-500', 'bg-indigo-500', 'bg-purple-500'];
+                return `
+                  <button onclick="playMusicalTone(${n.freq})" class="${bgColors[i]} text-white py-5 rounded-2xl font-display font-bold text-sm clay-pill flex flex-col items-center gap-1">
+                    <span class="text-lg">🎵</span>
+                    <span>${n.label}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Saved Private Art Gallery -->
+          ${state.progress.savedArtworks.length ? `
+            <div class="clay-card p-6">
+              <h3 class="font-display font-bold text-lg mb-3">🖼️ My Private Art Gallery (${state.progress.savedArtworks.length})</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                ${state.progress.savedArtworks.map((src, i) => `
+                  <div class="rounded-2xl overflow-hidden border-2 border-indigo-200 dark:border-slate-700 bg-white">
+                    <img src="${src}" alt="Artwork ${i + 1}" class="w-full h-32 object-cover" />
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      setTimeout(initStudioCanvas, 30);
+    }
+
+    let studioCanvasBackup = null;
+
+    function initStudioCanvas() {
+      const canvas = document.getElementById('studio-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 700;
+      canvas.height = rect.height || 380;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (studioCanvasBackup) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0);
+        img.src = studioCanvasBackup;
+      }
+
+      let drawing = false;
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      const start = (e) => {
+        drawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const move = (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineWidth = studioBrushSize;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = studioBrushColor;
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const end = () => {
+        if (drawing) {
+          drawing = false;
+          studioCanvasBackup = canvas.toDataURL();
+        }
+      };
+
+      canvas.onmousedown = start;
+      canvas.onmousemove = move;
+      canvas.onmouseup = end;
+      canvas.ontouchstart = start;
+      canvas.ontouchmove = move;
+      canvas.ontouchend = end;
+    }
+
+    function stampStudioSticker(emoji) {
+      const canvas = document.getElementById('studio-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.font = '48px sans-serif';
+      const x = 60 + Math.random() * (canvas.width - 120);
+      const y = 60 + Math.random() * (canvas.height - 120);
+      ctx.fillText(emoji, x, y);
+      studioCanvasBackup = canvas.toDataURL();
+    }
+
+    function clearStudioCanvas() {
+      studioCanvasBackup = null;
+      initStudioCanvas();
+    }
+
+    function saveArtworkToGallery() {
+      const canvas = document.getElementById('studio-canvas');
+      if (!canvas) return;
+      const dataUrl = canvas.toDataURL('image/png');
+      state.progress.savedArtworks.unshift(dataUrl);
+      if (state.progress.savedArtworks.length > 8) state.progress.savedArtworks.pop();
+      addXP(15, 'Masterpiece Saved to Gallery!');
+      renderActiveView();
+    }
+
+    function playMusicalTone(freq) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.55);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 18. MY PROGRESS & PRINTABLE CERTIFICATE
+    // =========================================================================
+    function renderProgressView() {
+      const { xp, streak, lessonsCompleted, quizzesTaken, gamesPlayed, storiesRead, badges } = state.progress;
+      const level = Math.floor(xp / 100) + 1;
+      const nextLevelPct = xp % 100;
+
+      return `
+        <div class="space-y-6">
+          <div class="clay-card p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-xs font-extrabold">
+                Level ${level} Explorer
+              </span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold mt-2">${state.profile.name}'s Learning Journey</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Every lesson, story, and puzzle grows your brain superpowers!</p>
+            </div>
+            <div class="w-full md:w-72">
+              <div class="flex justify-between text-xs font-extrabold mb-1.5">
+                <span>Level ${level}</span>
+                <span>${nextLevelPct} / 100 XP to Level ${level + 1}</span>
+              </div>
+              <div class="w-full h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden p-0.5">
+                <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-pink-500 transition-all" style="width: ${nextLevelPct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Skill Bars -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="clay-card p-6 space-y-4">
+              <h3 class="font-display font-bold text-lg">📊 Activity Breakdown</h3>
+              ${[
+                { label: 'School Lessons Completed', val: lessonsCompleted.length, max: 10, color: 'bg-blue-500' },
+                { label: 'Quizzes Mastered', val: quizzesTaken, max: 15, color: 'bg-amber-500' },
+                { label: 'Educational Games Won', val: gamesPlayed, max: 20, color: 'bg-pink-500' },
+                { label: 'Stories Read', val: storiesRead.length, max: 10, color: 'bg-emerald-500' }
+              ].map(bar => `
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span>${bar.label}</span>
+                    <span>${bar.val}</span>
+                  </div>
+                  <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="${bar.color} h-full rounded-full" style="width: ${Math.min(100, (bar.val / bar.max) * 100)}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="clay-card p-6">
+              <h3 class="font-display font-bold text-lg mb-3">🏅 Earned Badges & Rewards</h3>
+              <div class="flex flex-wrap gap-2.5">
+                ${badges.map(b => `
+                  <span class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900/40 dark:to-yellow-900/40 text-amber-900 dark:text-amber-200 font-display font-bold text-sm shadow-xs">
+                    ${b}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Printable Achievement Certificate -->
+          <div id="printable-certificate" class="clay-card p-8 sm:p-10 border-8 border-double border-amber-400 bg-gradient-to-br from-white via-amber-50/40 to-indigo-50/40 dark:from-slate-900 dark:to-slate-800 text-center">
+            <div class="text-4xl mb-2">🎓✨🏆</div>
+            <div class="text-xs font-extrabold uppercase tracking-[0.25em] text-amber-600 dark:text-amber-400">KIDZ WORLD AI ACADEMY</div>
+            <h3 class="font-display text-3xl sm:text-4xl font-bold my-2">Certificate of Excellence</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">This proud certificate is awarded to</p>
+            <div class="font-display text-3xl sm:text-4xl font-bold text-indigo-600 dark:text-indigo-400 my-3 underline decoration-amber-400">
+              ${state.profile.avatar} ${state.profile.name}
+            </div>
+            <p class="text-sm max-w-lg mx-auto">
+              For outstanding curiosity, joyful learning, and achievement in <strong>Class ${state.profile.studentClass} (${state.profile.board})</strong> with <strong>${xp} XP</strong> earned!
+            </p>
+            <div class="mt-6">
+              <button onclick="window.print()" class="px-6 py-3 rounded-2xl bg-indigo-600 text-white font-display font-bold text-sm clay-pill">
+                🖨️ Print / Save Certificate
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 19. PARENT DASHBOARD & CONTENT MANAGER (PIN PROTECTED)
+    // =========================================================================
+    function renderParentView(container) {
+      if (!state.parentSettings.unlocked) {
+        container.innerHTML = `
+          <div class="clay-card p-8 max-w-md mx-auto text-center">
+            <div class="text-5xl mb-3">🛡️</div>
+            <h2 class="font-display text-2xl font-bold mb-1">Parent & Guardian Gate</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Enter your 4-digit Parent PIN to manage screen time, module permissions & custom lessons. (Default PIN: <strong>1234</strong>)</p>
+            <form onsubmit="unlockParentPanel(event)" class="space-y-4">
+              <input type="password" id="parent-pin-input" maxlength="4" placeholder="••••" required
+                class="w-44 mx-auto text-center tracking-[0.6em] text-2xl font-display font-bold py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-indigo-300 outline-none block" />
+              <button type="submit" class="px-8 py-3 rounded-2xl bg-indigo-600 text-white font-display font-bold text-sm clay-pill">
+                Unlock Parent Controls 🔓
+              </button>
+            </form>
+          </div>
+        `;
+        return;
+      }
+
+      const modules = ['school', 'tutor', 'sports', 'health', 'languages', 'quizzes', 'games', 'stories', 'studio'];
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="clay-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold">🛡️ Parent & Admin Control Center</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Managing account for <strong>${state.profile.name}</strong> (Class ${state.profile.studentClass})</p>
+            </div>
+            <button onclick="state.parentSettings.unlocked=false; renderActiveView();" class="px-4 py-2.5 rounded-2xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">
+              🔒 Lock Panel
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Screen Time & Safety Controls -->
+            <div class="clay-card p-6 space-y-5">
+              <h3 class="font-display font-bold text-lg">⏱️ Screen-Time & AI Safety</h3>
+              <div>
+                <label class="block text-xs font-bold mb-1">Daily Screen-Time Limit: <strong>${state.parentSettings.dailyLimitMinutes} minutes</strong></label>
+                <input type="range" min="15" max="180" step="15" value="${state.parentSettings.dailyLimitMinutes}"
+                  onchange="state.parentSettings.dailyLimitMinutes=parseInt(this.value); saveState(); renderActiveView();"
+                  class="w-full accent-indigo-600" />
+              </div>
+
+              <div class="flex items-center justify-between clay-inset p-4">
+                <div>
+                  <div class="font-bold text-sm">AI Smart Tutor Access</div>
+                  <div class="text-xs text-slate-400">Child-safe guided educational assistant</div>
+                </div>
+                <input type="checkbox" ${state.parentSettings.aiTutorEnabled ? 'checked' : ''}
+                  onchange="state.parentSettings.aiTutorEnabled=this.checked; saveState(); renderActiveView();"
+                  class="w-5 h-5 accent-indigo-600" />
+              </div>
+
+              <div>
+                <div class="text-xs font-extrabold uppercase text-slate-400 mb-2">Allowed Learning Modules</div>
+                <div class="grid grid-cols-3 gap-2">
+                  ${modules.map(m => `
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold capitalize cursor-pointer">
+                      <input type="checkbox" ${state.parentSettings.allowedModules[m] !== false ? 'checked' : ''}
+                        onchange="state.parentSettings.allowedModules['${m}']=this.checked; saveState(); renderNavigation();"
+                        class="accent-indigo-600" />
+                      <span>${m}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Add Custom Lesson CMS -->
+            <div class="clay-card p-6">
+              <h3 class="font-display font-bold text-lg mb-3">➕ Add Custom School Lesson (CMS)</h3>
+              <form onsubmit="addCustomLesson(event)" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                  <select id="cms-subject" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                    ${SCHOOL_SUBJECTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+                  </select>
+                  <input type="text" id="cms-chapter" required placeholder="Chapter Name" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold" />
+                </div>
+                <input type="text" id="cms-title" required placeholder="Lesson Title" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold" />
+                <textarea id="cms-body" rows="3" required placeholder="Simple child-friendly explanation..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold"></textarea>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-500 text-white font-display font-bold text-sm clay-pill">
+                  Publish Lesson to School World ✨
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function unlockParentPanel(e) {
+      e.preventDefault();
+      const val = document.getElementById('parent-pin-input').value;
+      if (val === state.parentSettings.pin) {
+        state.parentSettings.unlocked = true;
+        renderActiveView();
+      } else {
+        showToast('Incorrect PIN (Hint: default is 1234)', 'rose');
+      }
+    }
+
+    function addCustomLesson(e) {
+      e.preventDefault();
+      const newLesson = {
+        id: 'custom-' + Date.now(),
+        subject: document.getElementById('cms-subject').value,
+        minClass: 1, maxClass: 10,
+        chapter: document.getElementById('cms-chapter').value,
+        title: document.getElementById('cms-title').value,
+        pages: [{
+          heading: document.getElementById('cms-title').value,
+          body: document.getElementById('cms-body').value,
+          definition: 'Parent/Teacher Custom Learning Module',
+          example: 'Review this concept together and discuss real-world examples!',
+          diagram: '📘 Custom Lesson ➔ 💡 Understanding ➔ 🌟 Mastery'
+        }],
+        summary: document.getElementById('cms-body').value.slice(0, 110) + '...',
+        quiz: {
+          question: 'Did you understand the key idea of "' + document.getElementById('cms-title').value + '"?',
+          options: ['Yes, clearly!', 'Let me review once more'],
+          answer: 0,
+          explanation: 'Awesome job completing this custom lesson!'
+        }
+      };
+      state.customContent.lessons.unshift(newLesson);
+      saveState();
+      showToast('Custom lesson published to School World! 🎉', 'emerald');
+      e.target.reset();
+    }
+
+    // =========================================================================
+    // 20. SETTINGS VIEW
+    // =========================================================================
+    function renderSettingsView() {
+      return `
+        <div class="max-w-2xl mx-auto space-y-6">
+          <div class="clay-card p-6 sm:p-8 space-y-6">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">⚙️ App Settings & Preferences</h2>
+
+            <div class="flex items-center justify-between clay-inset p-4">
+              <div>
+                <div class="font-bold">Appearance Theme</div>
+                <div class="text-xs text-slate-400">Switch between bright Claymorphism Light & cozy Dark mode</div>
+              </div>
+              <button onclick="toggleTheme(); renderActiveView();" class="px-4 py-2.5 rounded-2xl bg-indigo-600 text-white font-bold text-xs clay-pill">
+                ${state.theme === 'light' ? '🌙 Switch to Dark' : '☀️ Switch to Light'}
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between clay-inset p-4">
+              <div>
+                <div class="font-bold">Interface Language</div>
+                <div class="text-xs text-slate-400">English • മലയാളം • العربية</div>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="setAppLanguage('en')" class="px-3 py-2 rounded-xl text-xs font-bold ${state.lang === 'en' ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800'}">EN</button>
+                <button onclick="setAppLanguage('ml')" class="px-3 py-2 rounded-xl text-xs font-bold ${state.lang === 'ml' ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800'}">മലയാളം</button>
+                <button onclick="setAppLanguage('ar')" class="px-3 py-2 rounded-xl text-xs font-bold ${state.lang === 'ar' ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800'}">العربية</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between clay-inset p-4">
+              <div>
+                <div class="font-bold">Student Profile & Class</div>
+                <div class="text-xs text-slate-400">${state.profile.name} • Class ${state.profile.studentClass} (${state.profile.board})</div>
+              </div>
+              <button onclick="openOnboarding(true)" class="px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-900 font-bold text-xs clay-pill">
+                Edit Profile ✏️
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // =========================================================================
+    // 21. INITIALIZATION & SESSION TIMER
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      updateLangButtons();
+      renderNavigation();
+      updateGlobalHUD();
+      renderActiveView();
+
+      if (!state.onboarded) {
+        openOnboarding(false);
+      }
+
+      // Track active learning minutes safely
+      setInterval(() => {
+        state.progress.dailyMinutes += 1;
+        saveState();
+        if (state.progress.dailyMinutes === state.parentSettings.dailyLimitMinutes) {
+          showToast('⏰ Daily screen-time goal reached! Time to stretch & rest your eyes.', 'amber');
+        }
+      }, 60000);
+    });
+  </script>
+</body>
+</html>
